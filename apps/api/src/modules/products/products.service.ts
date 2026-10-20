@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateProductDto } from './dto/create-product.dto';
@@ -85,6 +85,7 @@ export class ProductsService {
     const product = await this.prisma.product.findUnique({
       where: { id },
       include: {
+        commercialListing: { select: { publicId: true } },
         category: true,
         stockBalance: true,
         stockMovements: {
@@ -104,8 +105,9 @@ export class ProductsService {
   async update(id: string, dto: UpdateProductDto, userId?: string) {
     return this.prisma.$transaction(async tx => {
       await tx.$queryRaw`SELECT id FROM products WHERE id = ${id}::uuid FOR UPDATE`;
-      const old = await tx.product.findUnique({ where: { id } });
+      const old = await tx.product.findUnique({ where: { id }, include: { commercialListing: { select: { publicId: true } } } });
       if (!old) throw new NotFoundException('Producto no disponible');
+      if (old.commercialListing) throw new ConflictException(`Producto administrado en el catálogo comercial (${old.commercialListing.publicId}); edita su ficha central`);
       const changesPresentation = ['stockUnit', 'content', 'unit', 'sku'].some(field => (dto as any)[field] !== undefined && String((dto as any)[field] ?? '') !== String((old as any)[field] ?? ''));
       if (changesPresentation && (await tx.deliveryLine.count({ where: { productId: id } }) || await tx.prescriptionItem.count({ where: { productId: id, fulfillmentQuantity: { not: null } } }))) throw new BadRequestException('Esta presentación tiene entregas u objetivos autorizados; crea otro producto para una presentación diferente');
       return tx.product.update({
@@ -123,7 +125,8 @@ export class ProductsService {
   }
 
   async remove(id: string) {
-    await this.findOne(id);
+    const current = await this.findOne(id);
+    if (current.commercialListing) throw new ConflictException(`Producto administrado en el catálogo comercial (${current.commercialListing.publicId}); edita su ficha central`);
     return this.prisma.product.update({
       where: { id },
       data: { isActive: false },

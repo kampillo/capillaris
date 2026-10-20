@@ -38,13 +38,19 @@ async function bootstrap() {
     'http://localhost:3000,http://127.0.0.1:3000',
   );
   const corsList = corsConfig.split(',').map((s) => s.trim()).filter(Boolean);
-  app.enableCors({
-    origin: (origin, cb) => {
+  const internalCors = {
+    origin: (origin: string | undefined, cb: (error: Error | null, allowed?: boolean) => void) => {
       if (!origin) return cb(null, true);
       if (corsList.includes(origin)) return cb(null, true);
       return cb(new Error('CORS origin not allowed'));
     },
     credentials: true,
+  };
+  app.enableCors((req, cb) => {
+    if (req.method === 'GET' && req.url.split('?')[0] === '/api/v1/storefront/catalog') {
+      return cb(null, { origin: '*', credentials: false, methods: ['GET'] });
+    }
+    return cb(null, internalCors);
   });
 
   // API prefix

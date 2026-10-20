@@ -1,3 +1,4 @@
+import { CommercialCatalogModule } from './modules/commercial-catalog/commercial-catalog.module';
 import { Module } from '@nestjs/common';
 import { NursingModule } from './modules/nursing/nursing.module';
 import { ConfigModule } from '@nestjs/config';
@@ -59,6 +60,7 @@ import { AuditFeatureModule } from './modules/audit/audit.module';
     MicropigmentationsModule,
     HairmedicinesModule,
     ProductsModule,
+    CommercialCatalogModule,
     InventoryModule,
     DeliveriesModule,
     ReportsModule,

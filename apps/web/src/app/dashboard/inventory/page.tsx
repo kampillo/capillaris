@@ -76,6 +76,7 @@ export default function InventoryPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2 sm:justify-end">
+          {canManageProducts && <Button variant="outline" className="h-10" asChild><Link href="/dashboard/catalog">Catálogo de tienda</Link></Button>}
           <Button variant="outline" className="h-10" asChild>
             <Link href="/dashboard/inventory/movements">
               <ArrowRightLeft className="mr-2 h-4 w-4" />

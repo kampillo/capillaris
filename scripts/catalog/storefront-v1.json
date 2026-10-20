@@ -1,0 +1,1618 @@
+{
+  "schemaVersion": 1,
+  "source": "capillaris-storefront-v1",
+  "sourceCommit": "897a386",
+  "products": [
+    {
+      "name": "Shampoo Climbazole 250 ml",
+      "category": "shampoocapilar",
+      "image": "/products/catalog-216-0.webp",
+      "width": 533,
+      "height": 800,
+      "presentation": "250 ml",
+      "description": "Shampoo capilar formulado con Climbazole y Keratina hidrolizada.",
+      "contents": [
+        "Climbazole",
+        "Keratina hidrolizada"
+      ],
+      "usage": "Aplicar sobre el cabello húmedo. Masajear con los dedos y dejar reposar 2 minutos. Retirar con abundante agua.",
+      "cautions": [
+        "No dejar al alcance de los niños.",
+        "Evitar contacto con los ojos.",
+        "Suspender uso si se percibe reacción desfavorable.",
+        "No ingerir."
+      ],
+      "gallery": [
+        {
+          "src": "/products/catalog-216-0-detail.webp",
+          "label": "Frente",
+          "width": 1067,
+          "height": 1600
+        },
+        {
+          "src": "/products/catalog-216-1-detail.webp",
+          "label": "Reverso",
+          "width": 1067,
+          "height": 1600
+        },
+        {
+          "src": "/products/catalog-216-2-detail.webp",
+          "label": "Vista adicional 1",
+          "width": 1067,
+          "height": 1600
+        }
+      ],
+      "sourceRows": [
+        5
+      ],
+      "publicId": "ref-216",
+      "kind": "product",
+      "featured": true,
+      "sortOrder": 0,
+      "publication": "draft",
+      "components": []
+    },
+    {
+      "name": "Shampoo Ácido Salicílico 250 ml",
+      "category": "shampoocapilar",
+      "image": "/products/catalog-217-0.webp",
+      "width": 533,
+      "height": 800,
+      "presentation": "250 ml",
+      "description": "Shampoo capilar formulado con Ácido Salicílico y Niacinamida (Vitamina B3).",
+      "contents": [
+        "Ácido Salicílico",
+        "Niacinamida (Vitamina B3)"
+      ],
+      "usage": "Aplicar sobre el cabello húmedo. Masajear con los dedos y dejar reposar 2 minutos. Retirar con abundante agua.",
+      "cautions": [
+        "No dejar al alcance de los niños.",
+        "Evitar contacto con los ojos.",
+        "Suspender uso si se percibe reacción desfavorable.",
+        "No ingerir."
+      ],
+      "gallery": [
+        {
+          "src": "/products/catalog-217-0-detail.webp",
+          "label": "Frente",
+          "width": 1067,
+          "height": 1600
+        },
+        {
+          "src": "/products/catalog-217-1-detail.webp",
+          "label": "Reverso",
+          "width": 1066,
+          "height": 1600
+        },
+        {
+          "src": "/products/catalog-217-2-detail.webp",
+          "label": "Vista adicional 1",
+          "width": 1067,
+          "height": 1600
+        }
+      ],
+      "sourceRows": [
+        6
+      ],
+      "publicId": "ref-217",
+      "kind": "product",
+      "featured": false,
+      "sortOrder": 1,
+      "publication": "draft",
+      "components": []
+    },
+    {
+      "name": "Loción Capillaris Minoxidil 120 ml",
+      "category": "locioncapilar",
+      "image": "/products/catalog-219-0.webp",
+      "width": 533,
+      "height": 800,
+      "presentation": "120 ml",
+      "description": "Loción capilar de fórmula magistral con Minoxidil, Melatonina, Clobetasol y Ácido Retinoico.",
+      "contents": [
+        "Minoxidil",
+        "Melatonina",
+        "Clobetasol",
+        "Ácido Retinoico"
+      ],
+      "usage": "Aplicar sobre el cuero cabelludo seco, comenzando por el centro de la zona afectada. Extender la solución con la yema de los dedos. No enjuagar. Dejar actuar. Lavar las manos con agua y jabón antes y después de la aplicación. Usar según indicación médica. La dosis diaria máxima recomendada es de 2 ml.",
+      "cautions": [
+        "Solo para uso externo. No ingerir.",
+        "Evite el contacto con ojos.",
+        "Conservar en lugar fresco y seco, protegido de la luz solar."
+      ],
+      "gallery": [
+        {
+          "src": "/products/catalog-219-0-detail.webp",
+          "label": "Frente",
+          "width": 1067,
+          "height": 1600
+        },
+        {
+          "src": "/products/catalog-219-1-detail.webp",
+          "label": "Reverso",
+          "width": 1067,
+          "height": 1600
+        }
+      ],
+      "sourceRows": [
+        0
+      ],
+      "publicId": "ref-219",
+      "kind": "product",
+      "featured": true,
+      "sortOrder": 2,
+      "publication": "draft",
+      "components": []
+    },
+    {
+      "name": "Shampoo Uso Diario Densité 200 ml",
+      "category": "shampoocapilar",
+      "image": "/products/catalog-1216-0.webp",
+      "width": 533,
+      "height": 800,
+      "presentation": "200 ml",
+      "description": "Shampoo revitalizante Trico Advance Densité para la limpieza del cabello.",
+      "contents": [
+        "Extracto de Eucalipto",
+        "Extracto de Ginseng",
+        "Aminoácidos",
+        "Aceite de Romero"
+      ],
+      "usage": "Uso externo. Aplicar sobre el cabello húmedo, mediante un suave masaje sobre el cuero cabelludo hasta formar espuma. Dejar actuar por 3 minutos. Enjuagar con abundante agua.",
+      "cautions": [
+        "Mantener a temperatura ambiente, protegido de la luz solar.",
+        "Fuera del alcance de los niños."
+      ],
+      "gallery": [
+        {
+          "src": "/products/catalog-1216-0-detail.webp",
+          "label": "Frente",
+          "width": 1067,
+          "height": 1600
+        },
+        {
+          "src": "/products/catalog-1216-1-detail.webp",
+          "label": "Reverso",
+          "width": 1067,
+          "height": 1600
+        },
+        {
+          "src": "/products/catalog-1216-2-detail.webp",
+          "label": "Empaque frontal",
+          "width": 1067,
+          "height": 1600
+        },
+        {
+          "src": "/products/catalog-1216-3-detail.webp",
+          "label": "Empaque reverso",
+          "width": 1066,
+          "height": 1600
+        }
+      ],
+      "sourceRows": [
+        7
+      ],
+      "publicId": "ref-1216",
+      "kind": "product",
+      "featured": false,
+      "sortOrder": 3,
+      "publication": "draft",
+      "components": []
+    },
+    {
+      "name": "Acondicionador Densité 200 ml",
+      "category": "shampoocapilar",
+      "image": "/products/catalog-1222-0.webp",
+      "width": 533,
+      "height": 800,
+      "presentation": "200 ml",
+      "description": "Acondicionador Trico Advance Densité, complemento del Shampoo Densité.",
+      "contents": [
+        "Ginseng",
+        "Eucalipto",
+        "Aminoácidos",
+        "Aceite de Romero"
+      ],
+      "usage": "Uso externo. Aplicar sobre el cabello húmedo después del shampoo. Distribuir uniformemente desde medios a puntas. Dejar actuar 2-3 minutos. Enjuagar con abundante agua.",
+      "cautions": [
+        "No dejar al alcance de los niños.",
+        "Evitar contacto con los ojos.",
+        "Mantener a temperatura ambiente, protegido de la luz solar."
+      ],
+      "gallery": [
+        {
+          "src": "/products/catalog-1222-0-detail.webp",
+          "label": "Frente",
+          "width": 1066,
+          "height": 1600
+        },
+        {
+          "src": "/products/catalog-1222-1-detail.webp",
+          "label": "Reverso",
+          "width": 1067,
+          "height": 1600
+        }
+      ],
+      "sourceRows": [
+        8
+      ],
+      "publicId": "ref-1222",
+      "kind": "product",
+      "featured": false,
+      "sortOrder": 4,
+      "publication": "draft",
+      "components": []
+    },
+    {
+      "name": "Dutasteride Cápsulas 0.5 mg",
+      "category": "capsulasorales",
+      "image": "/products/catalog-221-0.webp",
+      "width": 533,
+      "height": 800,
+      "presentation": "30 cápsulas",
+      "description": "Cápsulas de Dutasteride, con Vitamina D y Melatonina. Fórmula magistral.",
+      "contents": [
+        "Dutasteride",
+        "Vitamina D3",
+        "Melatonina"
+      ],
+      "usage": "Tomar según indicación médica.",
+      "cautions": [
+        "Contraindicado en: mujeres, niños y adolescentes; pacientes con padecimientos cardíacos, trastornos endocrinos, hepáticos y metabólicos; insuficiencia hepática grave; hipercalcemia o hipercalciuria.",
+        "Precauciones: control clínico en hipertensos; evitar contacto con cápsulas rotas; precaución ante alergia a cápsulas de origen animal; evitar donación de sangre durante el tratamiento y 6 meses después.",
+        "No recomendado en embarazo ni lactancia.",
+        "Si toma algún medicamento, consultar previamente a su médico.",
+        "Conservar a temperatura ambiente. Proteger de la luz solar."
+      ],
+      "gallery": [
+        {
+          "src": "/products/catalog-221-0-detail.webp",
+          "label": "Frente",
+          "width": 1067,
+          "height": 1600
+        },
+        {
+          "src": "/products/catalog-221-1-detail.webp",
+          "label": "Reverso",
+          "width": 1066,
+          "height": 1600
+        }
+      ],
+      "sourceRows": [
+        9
+      ],
+      "publicId": "ref-221",
+      "kind": "product",
+      "featured": false,
+      "sortOrder": 5,
+      "publication": "draft",
+      "components": []
+    },
+    {
+      "name": "NAD+ Resveratrol",
+      "category": "suplementoalimenticio",
+      "image": "/products/catalog-1224-0.webp",
+      "width": 533,
+      "height": 800,
+      "presentation": "60 cápsulas",
+      "description": "Suplemento alimenticio de NAD+ y Resveratrol en cápsulas.",
+      "contents": [
+        "NAD+",
+        "Resveratrol"
+      ],
+      "usage": "Tomar según indicación médica.",
+      "cautions": [
+        "No recomendado en mujeres embarazadas o en lactancia sin consulta médica.",
+        "No recomendado en menores de 18 años.",
+        "Consultar a médico antes de tomar si se tienen condiciones médicas previas.",
+        "Conservar en lugar fresco y seco, protegido de la luz solar."
+      ],
+      "gallery": [
+        {
+          "src": "/products/catalog-1224-0-detail.webp",
+          "label": "Frente",
+          "width": 1066,
+          "height": 1600
+        },
+        {
+          "src": "/products/catalog-1224-1-detail.webp",
+          "label": "Reverso",
+          "width": 1067,
+          "height": 1600
+        },
+        {
+          "src": "/products/catalog-1224-2-detail.webp",
+          "label": "Vista adicional 1",
+          "width": 1067,
+          "height": 1600
+        }
+      ],
+      "sourceRows": [
+        11
+      ],
+      "publicId": "ref-1224",
+      "kind": "product",
+      "featured": true,
+      "sortOrder": 6,
+      "publication": "draft",
+      "components": []
+    },
+    {
+      "name": "Minoxidil Cápsulas 1 mg",
+      "category": "capsulasorales",
+      "image": "/products/catalog-224-0.webp",
+      "width": 533,
+      "height": 800,
+      "presentation": "30 cápsulas",
+      "description": "Cápsulas orales de Minoxidil. Fórmula magistral.",
+      "contents": [
+        "Minoxidil",
+        "Vitamina D3",
+        "Melatonina"
+      ],
+      "usage": "Tomar según indicación médica.",
+      "cautions": [
+        "Contraindicado en pacientes con padecimientos de tensión arterial, trastornos endocrinos y/o metabólicos.",
+        "No recomendado en mujeres embarazadas ni en lactancia.",
+        "Conservar en lugar fresco y seco, protegido de la luz solar."
+      ],
+      "gallery": [
+        {
+          "src": "/products/catalog-224-0-detail.webp",
+          "label": "Frente",
+          "width": 1067,
+          "height": 1600
+        },
+        {
+          "src": "/products/catalog-224-1-detail.webp",
+          "label": "Reverso",
+          "width": 1067,
+          "height": 1600
+        }
+      ],
+      "sourceRows": [
+        2
+      ],
+      "publicId": "ref-224",
+      "kind": "product",
+      "featured": false,
+      "sortOrder": 7,
+      "publication": "draft",
+      "components": []
+    },
+    {
+      "name": "Minoxidil Cápsulas 2.5 mg",
+      "category": "capsulasorales",
+      "image": "/products/catalog-226-0.webp",
+      "width": 533,
+      "height": 800,
+      "presentation": "30 cápsulas",
+      "description": "Cápsulas orales de Minoxidil. Fórmula magistral.",
+      "contents": [
+        "Minoxidil"
+      ],
+      "usage": "Tomar según indicación médica.",
+      "cautions": [
+        "Contraindicado en pacientes con padecimientos de tensión arterial, trastornos endocrinos y/o metabólicos.",
+        "No recomendado en mujeres embarazadas ni en lactancia.",
+        "Conservar en lugar fresco y seco, protegido de la luz solar."
+      ],
+      "gallery": [
+        {
+          "src": "/products/catalog-226-0-detail.webp",
+          "label": "Frente",
+          "width": 1066,
+          "height": 1600
+        },
+        {
+          "src": "/products/catalog-226-1-detail.webp",
+          "label": "Reverso",
+          "width": 1067,
+          "height": 1600
+        }
+      ],
+      "sourceRows": [
+        3
+      ],
+      "publicId": "ref-226",
+      "kind": "product",
+      "featured": false,
+      "sortOrder": 8,
+      "publication": "draft",
+      "components": []
+    },
+    {
+      "name": "Minoxidil Cápsulas 5 mg",
+      "category": "capsulasorales",
+      "image": "/products/catalog-227-0.webp",
+      "width": 533,
+      "height": 800,
+      "presentation": "30 cápsulas",
+      "description": "Cápsulas orales de Minoxidil. Fórmula magistral.",
+      "contents": [
+        "Minoxidil"
+      ],
+      "usage": "Tomar según indicación médica.",
+      "cautions": [
+        "Contraindicado en pacientes con padecimientos de tensión arterial, trastornos endocrinos y/o metabólicos.",
+        "No recomendado en mujeres embarazadas ni en lactancia.",
+        "Conservar en lugar fresco y seco, protegido de la luz solar."
+      ],
+      "gallery": [
+        {
+          "src": "/products/catalog-227-0-detail.webp",
+          "label": "Frente",
+          "width": 1067,
+          "height": 1600
+        },
+        {
+          "src": "/products/catalog-227-1-detail.webp",
+          "label": "Reverso",
+          "width": 1067,
+          "height": 1600
+        }
+      ],
+      "sourceRows": [
+        4
+      ],
+      "publicId": "ref-227",
+      "kind": "product",
+      "featured": false,
+      "sortOrder": 9,
+      "publication": "draft",
+      "components": []
+    },
+    {
+      "name": "Loción Minoxidil + Dutasteride 120 ml",
+      "category": "locioncapilar",
+      "image": "/products/catalog-1200-0.webp",
+      "width": 473,
+      "height": 800,
+      "presentation": "120 ml",
+      "description": "Loción capilar que combina Minoxidil y Dutasteride.",
+      "contents": [
+        "Minoxidil",
+        "Dutasteride"
+      ],
+      "usage": "Aplicar por sobre el cuero cabelludo seco, comenzando por el centro de la zona afectada. Extender la solución con la yema de los dedos. No enjuagar. Lavar las manos antes y después de la aplicación.",
+      "cautions": [
+        "No recomendado en mujeres embarazadas ni en lactancia.",
+        "No recomendado en infantes ni en pacientes de edad avanzada.",
+        "Solo para uso externo. No ingerir.",
+        "Evite contacto con ojos, párpados, boca y mucosas.",
+        "Conservar en lugar fresco y seco."
+      ],
+      "gallery": [
+        {
+          "src": "/products/catalog-1200-0-detail.webp",
+          "label": "Frente",
+          "width": 945,
+          "height": 1600
+        },
+        {
+          "src": "/products/catalog-1200-1-detail.webp",
+          "label": "Reverso",
+          "width": 1067,
+          "height": 1600
+        }
+      ],
+      "sourceRows": [
+        1
+      ],
+      "publicId": "ref-1200",
+      "kind": "product",
+      "featured": false,
+      "sortOrder": 10,
+      "publication": "draft",
+      "components": []
+    },
+    {
+      "name": "Finasterida 1 mg",
+      "category": "capsulasorales",
+      "image": "/products/catalog-1223-0.webp",
+      "width": 533,
+      "height": 800,
+      "presentation": "30 cápsulas",
+      "description": "Cápsulas orales de Finasterida. Fórmula magistral.",
+      "contents": [
+        "Finasterida"
+      ],
+      "usage": "Tomar según indicación médica.",
+      "cautions": [
+        "No indicada en mujeres, niños ni adolescentes.",
+        "Contraindicado en mujeres embarazadas o que deseen embarazarse (puede causar malformaciones genitales en fetos masculinos).",
+        "Conservar en lugar fresco y seco, protegido de la luz solar."
+      ],
+      "gallery": [
+        {
+          "src": "/products/catalog-1223-0-detail.webp",
+          "label": "Frente",
+          "width": 1066,
+          "height": 1600
+        },
+        {
+          "src": "/products/catalog-1223-1-detail.webp",
+          "label": "Reverso",
+          "width": 1067,
+          "height": 1600
+        }
+      ],
+      "sourceRows": [
+        10
+      ],
+      "publicId": "ref-1223",
+      "kind": "product",
+      "featured": false,
+      "sortOrder": 11,
+      "publication": "draft",
+      "components": []
+    },
+    {
+      "name": "Saw Palmetto",
+      "category": "suplementoalimenticio",
+      "image": "/products/catalog-1322-0.webp",
+      "width": 533,
+      "height": 800,
+      "presentation": "60 cápsulas",
+      "description": "Suplemento alimenticio de Saw Palmetto en cápsulas.",
+      "contents": [
+        "Saw Palmetto"
+      ],
+      "usage": "Tomar según indicación médica.",
+      "cautions": [
+        "Contraindicado en personas que consuman medicamentos para la coagulación sanguínea y en niños.",
+        "No consumir dos semanas antes de una cirugía.",
+        "Consultar a su médico antes de iniciar."
+      ],
+      "gallery": [
+        {
+          "src": "/products/catalog-1322-0-detail.webp",
+          "label": "Frente",
+          "width": 1067,
+          "height": 1600
+        },
+        {
+          "src": "/products/catalog-1322-1-detail.webp",
+          "label": "Reverso",
+          "width": 1066,
+          "height": 1600
+        }
+      ],
+      "sourceRows": [
+        12
+      ],
+      "publicId": "ref-1322",
+      "kind": "product",
+      "featured": false,
+      "sortOrder": 12,
+      "publication": "draft",
+      "components": []
+    },
+    {
+      "name": "Shampoo Sanicapyl",
+      "category": "shampoocapilar",
+      "image": "/products/catalog-1324-0.webp",
+      "width": 533,
+      "height": 800,
+      "presentation": "250 ml",
+      "description": "Shampoo capilar con Sanicapyl, Ácido Salicílico, Pimienta Negra, Extracto de Inga Alba y Vitamina E.",
+      "contents": [
+        "Sanicapyl",
+        "Ácido Salicílico",
+        "Pimienta Negra",
+        "Extracto de Inga Alba",
+        "Vitamina E"
+      ],
+      "usage": "Aplicar sobre el cabello húmedo, masajear con los dedos y dejar reposar 2 minutos. Retirar con abundante agua.",
+      "cautions": [
+        "No dejar al alcance de los niños.",
+        "Evitar contacto con los ojos.",
+        "Suspender uso si se percibe reacción desfavorable.",
+        "No ingerir."
+      ],
+      "gallery": [
+        {
+          "src": "/products/catalog-1324-0-detail.webp",
+          "label": "Frente",
+          "width": 1066,
+          "height": 1600
+        },
+        {
+          "src": "/products/catalog-1324-1-detail.webp",
+          "label": "Reverso",
+          "width": 1066,
+          "height": 1600
+        }
+      ],
+      "sourceRows": [
+        13
+      ],
+      "publicId": "ref-1324",
+      "kind": "product",
+      "featured": false,
+      "sortOrder": 13,
+      "publication": "draft",
+      "components": []
+    },
+    {
+      "name": "Minerales Trico Advance",
+      "category": "suplementoalimenticio",
+      "image": "/products/catalog-1325-0.webp",
+      "width": 533,
+      "height": 800,
+      "presentation": "60 cápsulas",
+      "description": "Suplemento alimenticio Trico Advance a base de Espirulina, minerales y vitaminas.",
+      "contents": [
+        "Espirulina",
+        "Zinc",
+        "Magnesio",
+        "Selenio",
+        "L-Cisteína",
+        "Vitamina E",
+        "Vitamina C"
+      ],
+      "usage": "Tomar según indicación médica.",
+      "cautions": [
+        "Conservar en lugar fresco y seco, protegido de la luz solar."
+      ],
+      "reviewNote": "Consulta con la clínica la composición de esta presentación.",
+      "gallery": [
+        {
+          "src": "/products/catalog-1325-0-detail.webp",
+          "label": "Frente",
+          "width": 1067,
+          "height": 1600
+        },
+        {
+          "src": "/products/catalog-1325-1-detail.webp",
+          "label": "Reverso",
+          "width": 1067,
+          "height": 1600
+        }
+      ],
+      "sourceRows": [
+        14
+      ],
+      "publicId": "ref-1325",
+      "kind": "product",
+      "featured": false,
+      "sortOrder": 14,
+      "publication": "draft",
+      "components": []
+    },
+    {
+      "name": "Vitamina D",
+      "category": "suplementoalimenticio",
+      "image": "/products/catalog-1330-0.webp",
+      "width": 533,
+      "height": 800,
+      "presentation": "Presentación por confirmar",
+      "description": "Suplemento de Vitamina D3 (Colecalciferol) en cápsulas.",
+      "contents": [
+        "Vitamina D3 (Colecalciferol)"
+      ],
+      "usage": "Tomar según indicación médica.",
+      "cautions": [
+        "No recomendado en mujeres embarazadas o en lactancia sin consulta médica.",
+        "Conservar en lugar fresco y seco, protegido de la luz solar.",
+        "Consultar a su médico antes de iniciar."
+      ],
+      "reviewNote": "La concentración y el contenido de esta presentación requieren confirmación con la clínica.",
+      "gallery": [
+        {
+          "src": "/products/catalog-1330-0-detail.webp",
+          "label": "Frente",
+          "width": 1067,
+          "height": 1600
+        },
+        {
+          "src": "/products/catalog-1330-1-detail.webp",
+          "label": "Reverso",
+          "width": 1066,
+          "height": 1600
+        }
+      ],
+      "sourceRows": [
+        15
+      ],
+      "publicId": "ref-1330",
+      "kind": "product",
+      "featured": false,
+      "sortOrder": 15,
+      "publication": "draft",
+      "components": []
+    },
+    {
+      "name": "Kit Shampoo Climbazole, Shampoo Ácido Salicílico, Loción Minoxidil y Dutasteride Oral",
+      "category": "kits",
+      "image": "/products/catalog-1331-0.webp",
+      "width": 800,
+      "height": 699,
+      "presentation": "4 productos",
+      "description": "Conjunto de productos Capillaris. Consulta sus componentes y presentaciones.",
+      "contents": [
+        "Shampoo Climbazole 250 ml",
+        "Shampoo Ácido Salicílico 250 ml",
+        "Loción Minoxidil 120 ml",
+        "Dutasteride Cápsulas 0.5 mg 30 cápsulas"
+      ],
+      "usage": "Usar los productos según indicación médica.",
+      "cautions": [
+        "Consulte a su médico antes de iniciar.",
+        "Conservar en lugar fresco y seco."
+      ],
+      "gallery": [
+        {
+          "src": "/products/catalog-1331-0-detail.webp",
+          "label": "Frente",
+          "width": 1600,
+          "height": 1398
+        },
+        {
+          "src": "/products/catalog-1331-1-detail.webp",
+          "label": "Reverso",
+          "width": 1600,
+          "height": 1503
+        },
+        {
+          "src": "/products/catalog-1331-2-detail.webp",
+          "label": "Vista adicional 1",
+          "width": 1600,
+          "height": 1592
+        },
+        {
+          "src": "/products/catalog-1331-3-detail.webp",
+          "label": "Vista adicional 2",
+          "width": 1600,
+          "height": 1350
+        }
+      ],
+      "sourceRows": [
+        16
+      ],
+      "publicId": "ref-1331",
+      "kind": "kit",
+      "featured": false,
+      "sortOrder": 16,
+      "publication": "draft",
+      "components": [
+        {
+          "publicId": "ref-216",
+          "quantity": 1
+        },
+        {
+          "publicId": "ref-217",
+          "quantity": 1
+        },
+        {
+          "publicId": "ref-219",
+          "quantity": 1
+        },
+        {
+          "publicId": "ref-221",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "name": "Kit Shampoo Climbazole, Shampoo Ácido Salicílico, Loción Minoxidil + Dutasteride, Dutasteride Oral",
+      "category": "kits",
+      "image": "/products/catalog-1332-0.webp",
+      "width": 800,
+      "height": 781,
+      "presentation": "4 productos",
+      "description": "Conjunto de productos Capillaris. Consulta sus componentes y presentaciones.",
+      "contents": [
+        "Shampoo Climbazole 250 ml",
+        "Shampoo Ácido Salicílico 250 ml",
+        "Loción Minoxidil + Dutasteride 120 ml",
+        "Dutasteride Cápsulas 0.5 mg 30 cápsulas"
+      ],
+      "usage": "Usar los productos según indicación médica.",
+      "cautions": [
+        "Consulte a su médico antes de iniciar.",
+        "Conservar en lugar fresco y seco."
+      ],
+      "gallery": [
+        {
+          "src": "/products/catalog-1332-0-detail.webp",
+          "label": "Frente",
+          "width": 1600,
+          "height": 1563
+        },
+        {
+          "src": "/products/catalog-1332-1-detail.webp",
+          "label": "Reverso",
+          "width": 1600,
+          "height": 1461
+        }
+      ],
+      "sourceRows": [
+        17
+      ],
+      "publicId": "ref-1332",
+      "kind": "kit",
+      "featured": false,
+      "sortOrder": 17,
+      "publication": "draft",
+      "components": [
+        {
+          "publicId": "ref-216",
+          "quantity": 1
+        },
+        {
+          "publicId": "ref-217",
+          "quantity": 1
+        },
+        {
+          "publicId": "ref-1200",
+          "quantity": 1
+        },
+        {
+          "publicId": "ref-221",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "name": "Kit Shampoo Climbazole, Shampoo Ácido Salicílico, Minoxidil Oral 2.5 mg y Dutasteride Oral",
+      "category": "kits",
+      "image": "/products/catalog-1334-0.webp",
+      "width": 776,
+      "height": 800,
+      "presentation": "4 productos",
+      "description": "Conjunto de productos Capillaris. Consulta sus componentes y presentaciones.",
+      "contents": [
+        "Shampoo Climbazole 250 ml",
+        "Shampoo Ácido Salicílico 250 ml",
+        "Minoxidil Cápsulas 30 cápsulas",
+        "Dutasteride Cápsulas 0.5 mg 30 cápsulas"
+      ],
+      "usage": "Usar los productos según indicación médica.",
+      "cautions": [
+        "Consulte a su médico antes de iniciar.",
+        "Conservar en lugar fresco y seco."
+      ],
+      "gallery": [
+        {
+          "src": "/products/catalog-1334-0-detail.webp",
+          "label": "Frente",
+          "width": 1551,
+          "height": 1600
+        },
+        {
+          "src": "/products/catalog-1334-1-detail.webp",
+          "label": "Reverso",
+          "width": 1600,
+          "height": 1457
+        }
+      ],
+      "sourceRows": [
+        19
+      ],
+      "publicId": "ref-1334",
+      "kind": "kit",
+      "featured": false,
+      "sortOrder": 18,
+      "publication": "draft",
+      "components": [
+        {
+          "publicId": "ref-216",
+          "quantity": 1
+        },
+        {
+          "publicId": "ref-217",
+          "quantity": 1
+        },
+        {
+          "publicId": "ref-226",
+          "quantity": 1
+        },
+        {
+          "publicId": "ref-221",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "name": "Kit Shampoo Climbazole, Shampoo Ácido Salicílico, Minoxidil Oral 5 mg y Dutasteride Oral",
+      "category": "kits",
+      "image": "/products/catalog-1335-0.webp",
+      "width": 800,
+      "height": 734,
+      "presentation": "4 productos",
+      "description": "Conjunto de productos Capillaris. Consulta sus componentes y presentaciones.",
+      "contents": [
+        "Shampoo Climbazole 250 ml",
+        "Shampoo Ácido Salicílico 250 ml",
+        "Minoxidil Cápsulas 30 cápsulas",
+        "Dutasteride Cápsulas 0.5 mg 30 cápsulas"
+      ],
+      "usage": "Usar los productos según indicación médica.",
+      "cautions": [
+        "Consulte a su médico antes de iniciar.",
+        "Conservar en lugar fresco y seco."
+      ],
+      "gallery": [
+        {
+          "src": "/products/catalog-1335-0-detail.webp",
+          "label": "Frente",
+          "width": 1600,
+          "height": 1468
+        },
+        {
+          "src": "/products/catalog-1335-1-detail.webp",
+          "label": "Reverso",
+          "width": 1600,
+          "height": 1318
+        }
+      ],
+      "sourceRows": [
+        20
+      ],
+      "publicId": "ref-1335",
+      "kind": "kit",
+      "featured": false,
+      "sortOrder": 19,
+      "publication": "draft",
+      "components": [
+        {
+          "publicId": "ref-216",
+          "quantity": 1
+        },
+        {
+          "publicId": "ref-217",
+          "quantity": 1
+        },
+        {
+          "publicId": "ref-227",
+          "quantity": 1
+        },
+        {
+          "publicId": "ref-221",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "name": "Kit Shampoo Climbazole, Shampoo Ácido Salicílico, Loción Minoxidil",
+      "category": "kits",
+      "image": "/products/catalog-1336-0.webp",
+      "width": 728,
+      "height": 800,
+      "presentation": "3 productos",
+      "description": "Conjunto de productos Capillaris. Consulta sus componentes y presentaciones.",
+      "contents": [
+        "Shampoo Climbazole 250 ml",
+        "Shampoo Ácido Salicílico 250 ml",
+        "Loción Capillaris Minoxidil 120 ml"
+      ],
+      "usage": "Usar los shampoos alternadamente sobre cabello húmedo, reposar 2 min y enjuagar. Aplicar la loción sobre cuero cabelludo seco sin enjuagar.",
+      "cautions": [
+        "Consulte a su médico antes de iniciar.",
+        "Conservar en lugar fresco y seco."
+      ],
+      "gallery": [
+        {
+          "src": "/products/catalog-1336-0-detail.webp",
+          "label": "Frente",
+          "width": 1456,
+          "height": 1600
+        },
+        {
+          "src": "/products/catalog-1336-1-detail.webp",
+          "label": "Reverso",
+          "width": 1393,
+          "height": 1600
+        }
+      ],
+      "sourceRows": [
+        21
+      ],
+      "publicId": "ref-1336",
+      "kind": "kit",
+      "featured": false,
+      "sortOrder": 20,
+      "publication": "draft",
+      "components": [
+        {
+          "publicId": "ref-216",
+          "quantity": 1
+        },
+        {
+          "publicId": "ref-217",
+          "quantity": 1
+        },
+        {
+          "publicId": "ref-219",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "name": "Kit Shampoo Climbazole, Shampoo Ácido Salicílico, Loción Minoxidil + Dutasteride",
+      "category": "kits",
+      "image": "/products/catalog-1337-0.webp",
+      "width": 715,
+      "height": 800,
+      "presentation": "3 productos",
+      "description": "Conjunto de productos Capillaris. Consulta sus componentes y presentaciones.",
+      "contents": [
+        "Shampoo Climbazole 250 ml",
+        "Shampoo Ácido Salicílico 250 ml",
+        "Loción Minoxidil + Dutasteride 120 ml"
+      ],
+      "usage": "Usar los shampoos alternadamente sobre cabello húmedo, reposar 2 min y enjuagar. Aplicar la loción sobre cuero cabelludo seco sin enjuagar.",
+      "cautions": [
+        "Consulte a su médico antes de iniciar.",
+        "Conservar en lugar fresco y seco."
+      ],
+      "gallery": [
+        {
+          "src": "/products/catalog-1337-0-detail.webp",
+          "label": "Frente",
+          "width": 1429,
+          "height": 1600
+        },
+        {
+          "src": "/products/catalog-1337-1-detail.webp",
+          "label": "Reverso",
+          "width": 1501,
+          "height": 1600
+        }
+      ],
+      "sourceRows": [
+        22
+      ],
+      "publicId": "ref-1337",
+      "kind": "kit",
+      "featured": false,
+      "sortOrder": 21,
+      "publication": "draft",
+      "components": [
+        {
+          "publicId": "ref-216",
+          "quantity": 1
+        },
+        {
+          "publicId": "ref-217",
+          "quantity": 1
+        },
+        {
+          "publicId": "ref-1200",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "name": "Kit Shampoo Climbazole, Shampoo Ácido Salicílico, Minoxidil Oral 1 mg",
+      "category": "kits",
+      "image": "/products/catalog-1338-0.webp",
+      "width": 800,
+      "height": 704,
+      "presentation": "3 productos",
+      "description": "Conjunto de productos Capillaris. Consulta sus componentes y presentaciones.",
+      "contents": [
+        "Shampoo Climbazole 250 ml",
+        "Shampoo Ácido Salicílico 250 ml",
+        "Minoxidil Cápsulas 30 cápsulas"
+      ],
+      "usage": "Usar los productos según indicación médica.",
+      "cautions": [
+        "Consulte a su médico antes de iniciar.",
+        "Conservar en lugar fresco y seco."
+      ],
+      "gallery": [
+        {
+          "src": "/products/catalog-1338-0-detail.webp",
+          "label": "Frente",
+          "width": 1600,
+          "height": 1409
+        },
+        {
+          "src": "/products/catalog-1338-1-detail.webp",
+          "label": "Reverso",
+          "width": 1600,
+          "height": 1524
+        }
+      ],
+      "sourceRows": [
+        18,
+        23
+      ],
+      "publicId": "ref-1338",
+      "kind": "kit",
+      "featured": false,
+      "sortOrder": 22,
+      "publication": "draft",
+      "components": [
+        {
+          "publicId": "ref-216",
+          "quantity": 1
+        },
+        {
+          "publicId": "ref-217",
+          "quantity": 1
+        },
+        {
+          "publicId": "ref-224",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "name": "Kit Shampoo Climbazole, Shampoo Ácido Salicílico, Minoxidil Oral 2.5 mg",
+      "category": "kits",
+      "image": "/products/catalog-1339-0.webp",
+      "width": 800,
+      "height": 720,
+      "presentation": "3 productos",
+      "description": "Conjunto de productos Capillaris. Consulta sus componentes y presentaciones.",
+      "contents": [
+        "Shampoo Climbazole 250 ml",
+        "Shampoo Ácido Salicílico 250 ml",
+        "Minoxidil Cápsulas 30 cápsulas"
+      ],
+      "usage": "Usar los productos según indicación médica.",
+      "cautions": [
+        "Consulte a su médico antes de iniciar.",
+        "Conservar en lugar fresco y seco."
+      ],
+      "gallery": [
+        {
+          "src": "/products/catalog-1339-0-detail.webp",
+          "label": "Frente",
+          "width": 1600,
+          "height": 1440
+        },
+        {
+          "src": "/products/catalog-1339-1-detail.webp",
+          "label": "Reverso",
+          "width": 1600,
+          "height": 1545
+        },
+        {
+          "src": "/products/catalog-1339-2-detail.webp",
+          "label": "Vista adicional 1",
+          "width": 1554,
+          "height": 1600
+        },
+        {
+          "src": "/products/catalog-1339-3-detail.webp",
+          "label": "Vista adicional 2",
+          "width": 1552,
+          "height": 1600
+        }
+      ],
+      "sourceRows": [
+        24
+      ],
+      "publicId": "ref-1339",
+      "kind": "kit",
+      "featured": false,
+      "sortOrder": 23,
+      "publication": "draft",
+      "components": [
+        {
+          "publicId": "ref-216",
+          "quantity": 1
+        },
+        {
+          "publicId": "ref-217",
+          "quantity": 1
+        },
+        {
+          "publicId": "ref-226",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "name": "Kit Shampoo Climbazole, Shampoo Ácido Salicílico, Minoxidil Oral 5 mg",
+      "category": "kits",
+      "image": "/products/catalog-1340-0.webp",
+      "width": 800,
+      "height": 754,
+      "presentation": "3 productos",
+      "description": "Conjunto de productos Capillaris. Consulta sus componentes y presentaciones.",
+      "contents": [
+        "Shampoo Climbazole 250 ml",
+        "Shampoo Ácido Salicílico 250 ml",
+        "Minoxidil Cápsulas 30 cápsulas"
+      ],
+      "usage": "Usar los productos según indicación médica.",
+      "cautions": [
+        "Consulte a su médico antes de iniciar.",
+        "Conservar en lugar fresco y seco."
+      ],
+      "gallery": [
+        {
+          "src": "/products/catalog-1340-0-detail.webp",
+          "label": "Frente",
+          "width": 1600,
+          "height": 1507
+        },
+        {
+          "src": "/products/catalog-1340-1-detail.webp",
+          "label": "Reverso",
+          "width": 1569,
+          "height": 1600
+        }
+      ],
+      "sourceRows": [
+        25
+      ],
+      "publicId": "ref-1340",
+      "kind": "kit",
+      "featured": false,
+      "sortOrder": 24,
+      "publication": "draft",
+      "components": [
+        {
+          "publicId": "ref-216",
+          "quantity": 1
+        },
+        {
+          "publicId": "ref-217",
+          "quantity": 1
+        },
+        {
+          "publicId": "ref-227",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "name": "Kit Shampoo Climbazole, Shampoo Ácido Salicílico, Dutasteride Oral",
+      "category": "kits",
+      "image": "/products/catalog-1341-0.webp",
+      "width": 800,
+      "height": 774,
+      "presentation": "3 productos",
+      "description": "Conjunto de productos Capillaris. Consulta sus componentes y presentaciones.",
+      "contents": [
+        "Shampoo Climbazole 250 ml",
+        "Shampoo Ácido Salicílico 250 ml",
+        "Dutasteride Cápsulas 0.5 mg 30 cápsulas"
+      ],
+      "usage": "Usar los productos según indicación médica.",
+      "cautions": [
+        "Consulte a su médico antes de iniciar.",
+        "Conservar en lugar fresco y seco."
+      ],
+      "gallery": [
+        {
+          "src": "/products/catalog-1341-0-detail.webp",
+          "label": "Frente",
+          "width": 1600,
+          "height": 1548
+        },
+        {
+          "src": "/products/catalog-1341-1-detail.webp",
+          "label": "Reverso",
+          "width": 1493,
+          "height": 1600
+        }
+      ],
+      "sourceRows": [
+        26
+      ],
+      "publicId": "ref-1341",
+      "kind": "kit",
+      "featured": false,
+      "sortOrder": 25,
+      "publication": "draft",
+      "components": [
+        {
+          "publicId": "ref-216",
+          "quantity": 1
+        },
+        {
+          "publicId": "ref-217",
+          "quantity": 1
+        },
+        {
+          "publicId": "ref-221",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "name": "Kit Minoxidil Oral 2.5 mg, Dutasteride Oral",
+      "category": "kits",
+      "image": "/products/catalog-1342-0.webp",
+      "width": 800,
+      "height": 690,
+      "presentation": "2 productos",
+      "description": "Conjunto de productos Capillaris. Consulta sus componentes y presentaciones.",
+      "contents": [
+        "Minoxidil Cápsulas 30 cápsulas",
+        "Dutasteride Cápsulas 0.5 mg 30 cápsulas"
+      ],
+      "usage": "Usar los productos según indicación médica.",
+      "cautions": [
+        "Consulte a su médico antes de iniciar.",
+        "Conservar en lugar fresco y seco."
+      ],
+      "gallery": [
+        {
+          "src": "/products/catalog-1342-0-detail.webp",
+          "label": "Frente",
+          "width": 1600,
+          "height": 1380
+        },
+        {
+          "src": "/products/catalog-1342-1-detail.webp",
+          "label": "Reverso",
+          "width": 1600,
+          "height": 1420
+        }
+      ],
+      "sourceRows": [
+        27
+      ],
+      "publicId": "ref-1342",
+      "kind": "kit",
+      "featured": false,
+      "sortOrder": 26,
+      "publication": "draft",
+      "components": [
+        {
+          "publicId": "ref-226",
+          "quantity": 1
+        },
+        {
+          "publicId": "ref-221",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "name": "Kit Minoxidil Oral 5 mg, Dutasteride Oral",
+      "category": "kits",
+      "image": "/products/catalog-1343-0.webp",
+      "width": 800,
+      "height": 717,
+      "presentation": "2 productos",
+      "description": "Conjunto de productos Capillaris. Consulta sus componentes y presentaciones.",
+      "contents": [
+        "Minoxidil Cápsulas 30 cápsulas",
+        "Dutasteride Cápsulas 0.5 mg 30 cápsulas"
+      ],
+      "usage": "Usar los productos según indicación médica.",
+      "cautions": [
+        "Consulte a su médico antes de iniciar.",
+        "Conservar en lugar fresco y seco."
+      ],
+      "gallery": [
+        {
+          "src": "/products/catalog-1343-0-detail.webp",
+          "label": "Frente",
+          "width": 1600,
+          "height": 1435
+        },
+        {
+          "src": "/products/catalog-1343-1-detail.webp",
+          "label": "Reverso",
+          "width": 1600,
+          "height": 1402
+        }
+      ],
+      "sourceRows": [
+        28
+      ],
+      "publicId": "ref-1343",
+      "kind": "kit",
+      "featured": false,
+      "sortOrder": 27,
+      "publication": "draft",
+      "components": [
+        {
+          "publicId": "ref-227",
+          "quantity": 1
+        },
+        {
+          "publicId": "ref-221",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "name": "Kit Shampoo Climbazole, Shampoo Ácido Salicílico",
+      "category": "kits",
+      "image": "/products/catalog-1344-0.webp",
+      "width": 533,
+      "height": 800,
+      "presentation": "2 productos",
+      "description": "Conjunto de productos Capillaris. Consulta sus componentes y presentaciones.",
+      "contents": [
+        "Shampoo Climbazole 250 ml",
+        "Shampoo Ácido Salicílico 250 ml"
+      ],
+      "usage": "Usar los shampoos alternadamente sobre cabello húmedo. Masajear con los dedos y dejar reposar 2 minutos. Retirar con abundante agua.",
+      "cautions": [
+        "Conservar en lugar fresco y seco."
+      ],
+      "gallery": [
+        {
+          "src": "/products/catalog-1344-0-detail.webp",
+          "label": "Frente",
+          "width": 1066,
+          "height": 1600
+        },
+        {
+          "src": "/products/catalog-1344-1-detail.webp",
+          "label": "Reverso",
+          "width": 1067,
+          "height": 1600
+        }
+      ],
+      "sourceRows": [
+        29
+      ],
+      "publicId": "ref-1344",
+      "kind": "kit",
+      "featured": true,
+      "sortOrder": 28,
+      "publication": "draft",
+      "components": [
+        {
+          "publicId": "ref-216",
+          "quantity": 1
+        },
+        {
+          "publicId": "ref-217",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "name": "Kit Shampoo Climbazole, Shampoo Densité",
+      "category": "kits",
+      "image": "/products/catalog-1346-0.webp",
+      "width": 634,
+      "height": 800,
+      "presentation": "2 productos",
+      "description": "Conjunto de productos Capillaris. Consulta sus componentes y presentaciones.",
+      "contents": [
+        "Shampoo Climbazole 250 ml",
+        "Shampoo Uso Diario Densité 200 ml"
+      ],
+      "usage": "Usar los shampoos alternadamente sobre cabello húmedo. Masajear con los dedos y dejar reposar 2-3 minutos. Retirar con abundante agua.",
+      "cautions": [
+        "Conservar en lugar fresco y seco."
+      ],
+      "gallery": [
+        {
+          "src": "/products/catalog-1346-0-detail.webp",
+          "label": "Frente",
+          "width": 1268,
+          "height": 1600
+        },
+        {
+          "src": "/products/catalog-1346-1-detail.webp",
+          "label": "Reverso",
+          "width": 1066,
+          "height": 1600
+        }
+      ],
+      "sourceRows": [
+        30
+      ],
+      "publicId": "ref-1346",
+      "kind": "kit",
+      "featured": false,
+      "sortOrder": 29,
+      "publication": "draft",
+      "components": [
+        {
+          "publicId": "ref-216",
+          "quantity": 1
+        },
+        {
+          "publicId": "ref-1216",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "name": "Kit Shampoo Ácido Salicílico, Shampoo Densité",
+      "category": "kits",
+      "image": "/products/catalog-1347-0.webp",
+      "width": 533,
+      "height": 800,
+      "presentation": "2 productos",
+      "description": "Conjunto de productos Capillaris. Consulta sus componentes y presentaciones.",
+      "contents": [
+        "Shampoo Ácido Salicílico 250 ml",
+        "Shampoo Uso Diario Densité 200 ml"
+      ],
+      "usage": "Usar los shampoos alternadamente sobre cabello húmedo. Masajear con los dedos y dejar reposar 2-3 minutos. Retirar con abundante agua.",
+      "cautions": [
+        "Conservar en lugar fresco y seco."
+      ],
+      "gallery": [
+        {
+          "src": "/products/catalog-1347-0-detail.webp",
+          "label": "Frente",
+          "width": 1067,
+          "height": 1600
+        },
+        {
+          "src": "/products/catalog-1347-1-detail.webp",
+          "label": "Reverso",
+          "width": 1067,
+          "height": 1600
+        }
+      ],
+      "sourceRows": [
+        31
+      ],
+      "publicId": "ref-1347",
+      "kind": "kit",
+      "featured": false,
+      "sortOrder": 30,
+      "publication": "draft",
+      "components": [
+        {
+          "publicId": "ref-217",
+          "quantity": 1
+        },
+        {
+          "publicId": "ref-1216",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "name": "Kit Shampoo Uso Diario Densité, Acondicionador Densité",
+      "category": "kits",
+      "image": "/products/catalog-1348-0.webp",
+      "width": 533,
+      "height": 800,
+      "presentation": "2 productos",
+      "description": "Conjunto de productos Capillaris. Consulta sus componentes y presentaciones.",
+      "contents": [
+        "Shampoo Uso Diario Densité 200 ml",
+        "Acondicionador Densité 200 ml"
+      ],
+      "usage": "Aplicar primero el shampoo sobre cabello húmedo, masajear y dejar actuar 3 minutos, enjuagar. Aplicar el acondicionador de medios a puntas, dejar actuar 2-3 minutos y enjuagar.",
+      "cautions": [
+        "Conservar en lugar fresco y seco."
+      ],
+      "gallery": [
+        {
+          "src": "/products/catalog-1348-0-detail.webp",
+          "label": "Frente",
+          "width": 1067,
+          "height": 1600
+        },
+        {
+          "src": "/products/catalog-1348-1-detail.webp",
+          "label": "Reverso",
+          "width": 1067,
+          "height": 1600
+        }
+      ],
+      "sourceRows": [
+        32
+      ],
+      "publicId": "ref-1348",
+      "kind": "kit",
+      "featured": false,
+      "sortOrder": 31,
+      "publication": "draft",
+      "components": [
+        {
+          "publicId": "ref-1216",
+          "quantity": 1
+        },
+        {
+          "publicId": "ref-1222",
+          "quantity": 1
+        }
+      ]
+    }
+  ]
+}
