@@ -1,3 +1,5 @@
+> Registro de la etapa inicial. Para la identidad y edición central vigentes, consultar [Productos unificados](productos-unificados.md).
+
 # Revisión y plan selectivo de release del catálogo
 
 Estado: preparado localmente para revisión. No hay commits, push, cambios de rama del usuario, despliegues ni operaciones sobre datos productivos. No se leyeron secretos ni registros de pacientes.

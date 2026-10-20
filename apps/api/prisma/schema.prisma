@@ -782,6 +782,9 @@ model Product {
   id                   String   @id @default(uuid()) @db.Uuid
   sku                  String?  @unique @db.VarChar(50)
   name                 String   @db.VarChar(255)
+  kind                 String   @default("product") @db.VarChar(20)
+  presentation         String?  @db.VarChar(255)
+  version              Int      @default(1)
   description          String?  @db.Text
   categoryId           String?  @map("category_id") @db.Uuid
   content              Decimal? @db.Decimal(10, 2)
@@ -804,6 +807,8 @@ model Product {
   stockBalance    StockBalance?
   prescriptionItems PrescriptionItem[]
   commercialListing CommercialProduct?
+  kitComponents ProductKitComponent[] @relation("ProductKit")
+  usedInKits ProductKitComponent[] @relation("ProductComponent")
   deliveryLines   DeliveryLine[]
 
   @@index([categoryId])
@@ -1040,8 +1045,8 @@ model GoogleOAuthState {
 model CommercialProduct {
   id               String   @id @default(uuid()) @db.Uuid
   publicId         String   @unique @map("public_id") @db.VarChar(80)
-  inventoryProductId String? @unique @map("inventory_product_id") @db.Uuid
-  inventoryProduct Product? @relation(fields: [inventoryProductId], references: [id], onDelete: Restrict)
+  productId        String @unique @map("product_id") @db.Uuid
+  product          Product @relation(fields: [productId], references: [id], onDelete: Restrict)
   sku              String?  @unique @db.VarChar(50)
   name             String   @db.VarChar(255)
   category         String   @db.VarChar(40)
@@ -1069,21 +1074,19 @@ model CommercialProduct {
   updatedBy        String?  @map("updated_by") @db.Uuid
   createdAt        DateTime @default(now()) @map("created_at")
   updatedAt        DateTime @updatedAt @map("updated_at")
-  components       CommercialKitComponent[] @relation("CommercialKit")
-  usedIn           CommercialKitComponent[] @relation("CommercialComponent")
 
   @@index([publication, sortOrder])
   @@map("commercial_products")
 }
 
-model CommercialKitComponent {
+model ProductKitComponent {
   kitId        String @map("kit_id") @db.Uuid
   componentId  String @map("component_id") @db.Uuid
   quantity     Int
-  kit          CommercialProduct @relation("CommercialKit", fields: [kitId], references: [id], onDelete: Cascade)
-  component    CommercialProduct @relation("CommercialComponent", fields: [componentId], references: [id], onDelete: Restrict)
+  kit          Product @relation("ProductKit", fields: [kitId], references: [id], onDelete: Cascade)
+  component    Product @relation("ProductComponent", fields: [componentId], references: [id], onDelete: Restrict)
 
   @@id([kitId, componentId])
   @@index([componentId])
-  @@map("commercial_kit_components")
+  @@map("product_kit_components")
 }

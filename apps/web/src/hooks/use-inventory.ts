@@ -1,6 +1,6 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '@/lib/api';
-import type { PaginatedResponse } from './use-patients';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { api } from "@/lib/api";
+import type { PaginatedResponse } from "./use-patients";
 
 export interface ProductCategory {
   id: string;
@@ -14,7 +14,33 @@ export interface StockBalance {
   currentQuantity: number;
 }
 
+export interface StorefrontDetails {
+  publicId: string;
+  category: string;
+  contents: string[];
+  usage: string;
+  cautions: string[];
+  reviewNote?: string | null;
+  width: number;
+  height: number;
+  gallery: { src: string; label: string; width: number; height: number }[];
+  publication: string;
+  featured: boolean;
+  sortOrder: number;
+  inventoryState?: string;
+  priceState?: string;
+}
 export interface Product {
+  kind: "product" | "kit";
+  presentation?: string | null;
+  version: number;
+  imageUrl?: string | null;
+  commercialListing?: StorefrontDetails | null;
+  kitComponents?: {
+    componentId: string;
+    quantity: number;
+    component: Product;
+  }[];
   id: string;
   sku?: string;
   name: string;
@@ -46,6 +72,12 @@ export interface StockMovement {
 }
 
 export interface CreateProductData {
+  kind?: "product" | "kit";
+  presentation?: string | null;
+  version?: number;
+  components?: { productId: string; quantity: number }[];
+  storefront?: StorefrontDetails;
+  imageUrl?: string | null;
   name: string;
   sku?: string | null;
   description?: string;
@@ -82,20 +114,21 @@ export function useProducts(
     params.isMedicine = String(filters.isMedicine);
   }
   if (filters.search) params.search = filters.search;
-  if (filters.isActive !== undefined) params.isActive = String(filters.isActive);
+  if (filters.isActive !== undefined)
+    params.isActive = String(filters.isActive);
   return useQuery<PaginatedResponse<Product>>({
-    queryKey: ['products', page, pageSize, filters],
-    queryFn: () => api.get('/products', { params }),
+    queryKey: ["products", page, pageSize, filters],
+    queryFn: () => api.get("/products", { params }),
   });
 }
 
 /** Convenience hook: fetches all medicines (active products with isMedicine=true). */
 export function useMedicines() {
   return useQuery<Product[]>({
-    queryKey: ['products', 'medicines'],
+    queryKey: ["products", "medicines"],
     queryFn: async () => {
-      const res = await api.get<PaginatedResponse<Product>>('/products', {
-        params: { page: '1', pageSize: '500', isMedicine: 'true' },
+      const res = await api.get<PaginatedResponse<Product>>("/products", {
+        params: { page: "1", pageSize: "500", isMedicine: "true" },
       });
       return res.data.filter((p) => p.isActive);
     },
@@ -105,7 +138,7 @@ export function useMedicines() {
 
 export function useProduct(id: string) {
   return useQuery<Product>({
-    queryKey: ['product', id],
+    queryKey: ["product", id],
     queryFn: () => api.get(`/products/${id}`),
     enabled: !!id,
   });
@@ -115,10 +148,12 @@ export function useCreateProduct() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (data: CreateProductData) =>
-      api.post<Product>('/products', data),
+      api.post<Product>("/products", data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['products'] });
-      queryClient.invalidateQueries({ queryKey: ['inventory'] });
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["inventory"] });
+      queryClient.invalidateQueries({ queryKey: ["product-components"] });
+      queryClient.invalidateQueries({ queryKey: ["commercial-catalog"] });
     },
   });
 }
@@ -126,11 +161,18 @@ export function useCreateProduct() {
 export function useUpdateProduct() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<CreateProductData> }) =>
-      api.put<Product>(`/products/${id}`, data),
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: Partial<CreateProductData>;
+    }) => api.put<Product>(`/products/${id}`, data),
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['products'] });
-      queryClient.invalidateQueries({ queryKey: ['product', variables.id] });
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["product", variables.id] });
+      queryClient.invalidateQueries({ queryKey: ["product-components"] });
+      queryClient.invalidateQueries({ queryKey: ["commercial-catalog"] });
     },
   });
 }
@@ -140,7 +182,7 @@ export function useDeleteProduct() {
   return useMutation({
     mutationFn: (id: string) => api.delete(`/products/${id}`),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['products'] });
+      queryClient.invalidateQueries({ queryKey: ["products"] });
     },
   });
 }
@@ -155,9 +197,9 @@ export interface InventoryBalance {
 
 export function useInventoryBalances(page = 1, pageSize = 20) {
   return useQuery<PaginatedResponse<InventoryBalance>>({
-    queryKey: ['inventory', page, pageSize],
+    queryKey: ["inventory", page, pageSize],
     queryFn: () =>
-      api.get('/inventory', {
+      api.get("/inventory", {
         params: { page: String(page), pageSize: String(pageSize) },
       }),
   });
@@ -165,27 +207,32 @@ export function useInventoryBalances(page = 1, pageSize = 20) {
 
 export function useLowStock() {
   return useQuery<InventoryBalance[]>({
-    queryKey: ['inventory', 'low-stock'],
-    queryFn: () => api.get('/inventory/low-stock'),
+    queryKey: ["inventory", "low-stock"],
+    queryFn: () => api.get("/inventory/low-stock"),
   });
 }
 
-export function useStockMovements(productId: string, page = 1, pageSize = 20) {
+export function useStockMovements(
+  productId: string,
+  page = 1,
+  pageSize = 20,
+  enabled = true,
+) {
   return useQuery<PaginatedResponse<StockMovement>>({
-    queryKey: ['inventory', 'movements', productId, page, pageSize],
+    queryKey: ["inventory", "movements", productId, page, pageSize],
     queryFn: () =>
       api.get(`/inventory/movements/${productId}`, {
         params: { page: String(page), pageSize: String(pageSize) },
       }),
-    enabled: !!productId,
+    enabled: !!productId && enabled,
   });
 }
 
 export function useAllMovements(page = 1, pageSize = 20) {
   return useQuery<PaginatedResponse<StockMovement>>({
-    queryKey: ['inventory', 'movements', 'all', page, pageSize],
+    queryKey: ["inventory", "movements", "all", page, pageSize],
     queryFn: () =>
-      api.get('/inventory/movements', {
+      api.get("/inventory/movements", {
         params: { page: String(page), pageSize: String(pageSize) },
       }),
   });
@@ -195,11 +242,29 @@ export function useCreateStockMovement() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (data: CreateStockMovementData) =>
-      api.post<StockMovement>('/inventory/movements', data),
+      api.post<StockMovement>("/inventory/movements", data),
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['inventory'] });
-      queryClient.invalidateQueries({ queryKey: ['products'] });
-      queryClient.invalidateQueries({ queryKey: ['product', variables.productId] });
+      queryClient.invalidateQueries({ queryKey: ["inventory"] });
+      queryClient.invalidateQueries({ queryKey: ["product-components"] });
+      queryClient.invalidateQueries({ queryKey: ["commercial-catalog"] });
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({
+        queryKey: ["product", variables.productId],
+      });
     },
+  });
+}
+
+export function useProductComponentOptions() {
+  return useQuery<
+    {
+      id: string;
+      name: string;
+      presentation?: string | null;
+      commercialListing?: { publicId: string; publication: string } | null;
+    }[]
+  >({
+    queryKey: ["product-components"],
+    queryFn: () => api.get("/products/components/options"),
   });
 }

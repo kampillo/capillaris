@@ -1,3 +1,9 @@
+import { Type } from "class-transformer";
+import { IsArray, ArrayMaxSize, IsIn, ValidateNested } from "class-validator";
+import {
+  ProductStorefrontDto,
+  ProductComponentDto,
+} from "./product-storefront.dto";
 import {
   IsOptional,
   IsString,
@@ -7,26 +13,29 @@ import {
   IsInt,
   Min,
   MaxLength,
-} from 'class-validator';
-import { ApiPropertyOptional } from '@nestjs/swagger';
+} from "class-validator";
+import { ApiPropertyOptional } from "@nestjs/swagger";
 
 export class UpdateProductDto {
-  @ApiPropertyOptional({ example: 'Minoxidil 5%' })
+  @ApiPropertyOptional({ example: "Minoxidil 5%" })
   @IsOptional()
   @IsString()
+  @MaxLength(255)
   name?: string;
 
-  @ApiPropertyOptional({ example: 'MIN-5-60', type: String, nullable: true })
+  @ApiPropertyOptional({ example: "MIN-5-60", type: String, nullable: true })
   @IsOptional()
   @IsString()
+  @MaxLength(50)
   sku?: string | null;
 
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
+  @MaxLength(10000)
   description?: string;
 
-  @ApiPropertyOptional({ description: 'Category UUID' })
+  @ApiPropertyOptional({ description: "Category UUID" })
   @IsOptional()
   @IsUUID()
   categoryId?: string;
@@ -36,16 +45,18 @@ export class UpdateProductDto {
   @IsNumber()
   content?: number | null;
 
-  @ApiPropertyOptional({ example: 'ml' })
+  @ApiPropertyOptional({ example: "ml" })
   @IsOptional()
   @IsString()
   unit?: string;
 
   @ApiPropertyOptional({ nullable: true })
-  @IsOptional() @IsString() @MaxLength(30)
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
   stockUnit?: string | null;
 
-  @ApiPropertyOptional({ example: 350.00, type: Number, nullable: true })
+  @ApiPropertyOptional({ example: 350.0, type: Number, nullable: true })
   @IsOptional()
   @IsNumber()
   unitPrice?: number | null;
@@ -68,6 +79,7 @@ export class UpdateProductDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
+  @MaxLength(500)
   imageUrl?: string;
 
   @ApiPropertyOptional({ example: 5 })
@@ -75,4 +87,18 @@ export class UpdateProductDto {
   @IsInt()
   @Min(0)
   minStockAlert?: number;
+
+  @IsOptional() @IsIn(["product", "kit"]) kind?: string;
+  @IsOptional() @IsString() @MaxLength(255) presentation?: string | null;
+  @IsOptional() @IsInt() @Min(1) version?: number;
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(50)
+  @ValidateNested({ each: true })
+  @Type(() => ProductComponentDto)
+  components?: ProductComponentDto[];
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ProductStorefrontDto)
+  storefront?: ProductStorefrontDto;
 }

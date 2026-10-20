@@ -1,3 +1,5 @@
+> Registro de la etapa inicial. Para la identidad y edición central vigentes, consultar [Productos unificados](productos-unificados.md).
+
 # Catálogo comercial — etapa 1 preparada, sin activación productiva
 
 La administración `/dashboard/catalog` crea y edita fichas por presentación, SKU opcional, categoría, descripción, ingredientes, uso, cuidados, aviso público, imagen principal, galería ordenada, destacados y componentes de kits. Se accede desde Inventario. Borrador, publicado y archivado son estados explícitos. No hay checkout, pagos, pedidos ni movimientos de stock.
