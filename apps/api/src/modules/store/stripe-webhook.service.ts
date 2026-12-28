@@ -4,7 +4,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import Stripe from 'stripe';
+import Stripe = require('stripe');
 import { PrismaService } from '../../prisma/prisma.service';
 import { StoreInventoryService } from './store-inventory.service';
 import { StripeService } from './stripe.service';

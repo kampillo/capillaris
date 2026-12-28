@@ -9,7 +9,7 @@
  * Requires STRIPE_SECRET_KEY. Prints clearly whether operating in TEST or LIVE mode.
  */
 import { PrismaClient } from '@prisma/client';
-import Stripe from 'stripe';
+import Stripe = require('stripe');
 
 function modeFromKey(key: string): 'TEST' | 'LIVE' | 'UNKNOWN' {
   if (key.startsWith('sk_test_')) return 'TEST';

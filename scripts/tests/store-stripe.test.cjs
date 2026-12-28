@@ -520,6 +520,27 @@ test('stock race triggers auto-refund and reembolsado order', async () => {
   assert.equal(draft.status, 'refunded_oos');
 });
 
+test('StripeService.getStripe constructs a real Stripe client (no constructor mock)', () => {
+  const { StripeService } = require('../../apps/api/src/modules/store/stripe.service');
+
+  const config = {
+    get: (key) =>
+      key === 'STRIPE_SECRET_KEY' ? 'sk_test_dummy_constructor_check_0001' : undefined,
+  };
+  const service = new StripeService(config);
+
+  // Must construct without TypeError: … is not a constructor (CJS default-import bug).
+  const client = service.getStripe();
+
+  assert.equal(typeof client, 'object');
+  assert.equal(client.constructor?.name, 'Stripe');
+  assert.equal(typeof client.checkout.sessions.create, 'function');
+  assert.equal(typeof client.refunds.create, 'function');
+  assert.equal(typeof client.webhooks.constructEvent, 'function');
+  assert.equal(service.mode(), 'test');
+  assert.equal(service.getStripe(), client);
+});
+
 test('refund restockSealed flag maps to inventory sealedReturn', async () => {
   const { StoreService } = require('../../apps/api/src/modules/store/store.service');
 
