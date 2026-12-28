@@ -9,7 +9,8 @@ import {
 } from './common/filters/prisma-exception.filter';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  // rawBody required for Stripe webhook signature verification
+  const app = await NestFactory.create(AppModule, { rawBody: true });
 
   const configService = app.get(ConfigService);
   const port = configService.get<number>('app.port', 3001);
@@ -47,8 +48,21 @@ async function bootstrap() {
     credentials: true,
   };
   app.enableCors((req, cb) => {
-    if (req.method === 'GET' && req.url.split('?')[0] === '/api/v1/storefront/catalog') {
-      return cb(null, { origin: '*', credentials: false, methods: ['GET'] });
+    const path = req.url.split('?')[0];
+    const publicStorefront =
+      (req.method === 'GET' &&
+        (path === '/api/v1/storefront/catalog' ||
+          path === '/api/v1/storefront/settings' ||
+          path.startsWith('/api/v1/storefront/checkout-sessions/'))) ||
+      (req.method === 'POST' &&
+        path === '/api/v1/storefront/checkout-sessions');
+    if (publicStorefront) {
+      return cb(null, {
+        origin: '*',
+        credentials: false,
+        methods: ['GET', 'POST', 'OPTIONS'],
+        allowedHeaders: ['Content-Type', 'Accept'],
+      });
     }
     return cb(null, internalCors);
   });

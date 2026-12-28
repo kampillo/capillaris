@@ -1077,6 +1077,8 @@ model CommercialProduct {
   sourceKey        String?  @unique @map("source_key") @db.VarChar(160)
   sourceHash       String?  @map("source_hash") @db.VarChar(64)
   sourceRows       Int[]    @map("source_rows")
+  stripeProductId  String?  @map("stripe_product_id") @db.VarChar(255)
+  stripePriceId    String?  @map("stripe_price_id") @db.VarChar(255)
   createdBy        String?  @map("created_by") @db.Uuid
   updatedBy        String?  @map("updated_by") @db.Uuid
   createdAt        DateTime @default(now()) @map("created_at")
@@ -1104,10 +1106,14 @@ model ProductKitComponent {
 
 model StoreSettings {
   id                     Int      @id @default(1)
-  shippingFeeNationalMxn Decimal  @default(0) @map("shipping_fee_national_mxn") @db.Decimal(10, 2)
-  shippingFeeLocalMxn    Decimal  @default(0) @map("shipping_fee_local_mxn") @db.Decimal(10, 2)
+  shippingFeeNationalMxn Decimal? @map("shipping_fee_national_mxn") @db.Decimal(10, 2)
+  shippingFeeLocalMxn    Decimal? @map("shipping_fee_local_mxn") @db.Decimal(10, 2)
   cutoffHour             Int      @default(13) @map("cutoff_hour")
   timezone               String   @default("America/Hermosillo") @db.VarChar(64)
+  billingEmail           String?  @map("billing_email") @db.VarChar(255)
+  returnsContact         String?  @map("returns_contact") @db.VarChar(255)
+  privacyPolicyUrl       String?  @map("privacy_policy_url") @db.VarChar(500)
+  holidays               Json?
   updatedAt              DateTime @updatedAt @map("updated_at")
   updatedBy              String?  @map("updated_by") @db.Uuid
 
@@ -1148,9 +1154,11 @@ model StoreOrder {
   origin                 String    @default("tienda_en_linea") @db.VarChar(40)
   status                 String    @db.VarChar(30)
   storeCustomerId        String    @map("store_customer_id") @db.Uuid
+  orderNumber            String?   @unique @map("order_number") @db.VarChar(40)
   idempotencyKey         String    @unique @map("idempotency_key") @db.VarChar(100)
   stripeSessionId        String?   @unique @map("stripe_session_id") @db.VarChar(255)
   stripePaymentIntentId  String?   @unique @map("stripe_payment_intent_id") @db.VarChar(255)
+  stripeRefundId         String?   @map("stripe_refund_id") @db.VarChar(255)
   shippingType           String    @map("shipping_type") @db.VarChar(20)
   shippingFee            Decimal   @default(0) @map("shipping_fee") @db.Decimal(10, 2)
   subtotal               Decimal   @default(0) @db.Decimal(10, 2)
@@ -1158,6 +1166,7 @@ model StoreOrder {
   currency               String    @default("MXN") @db.VarChar(3)
   trackingNumber         String?   @map("tracking_number") @db.VarChar(120)
   invoiceRequested       Boolean   @default(false) @map("invoice_requested")
+  warningsAcceptedAt     DateTime? @map("warnings_accepted_at")
   dispatchDate           DateTime? @map("dispatch_date") @db.Date
   paidAt                 DateTime? @map("paid_at")
   shippedAt              DateTime? @map("shipped_at")
@@ -1177,6 +1186,46 @@ model StoreOrder {
   @@index([storeCustomerId])
   @@index([createdAt])
   @@map("store_orders")
+}
+
+/// Pre-payment cart snapshot. Failed/abandoned checkouts never create StoreOrder or commit stock.
+model StoreCheckoutDraft {
+  id                    String    @id @default(uuid()) @db.Uuid
+  stripeSessionId       String    @unique @map("stripe_session_id") @db.VarChar(255)
+  status                String    @db.VarChar(30)
+  customerSnapshot      Json      @map("customer_snapshot")
+  shippingSnapshot      Json      @map("shipping_snapshot")
+  itemsSnapshot         Json      @map("items_snapshot")
+  subtotalMxn           Decimal   @map("subtotal_mxn") @db.Decimal(10, 2)
+  shippingMxn           Decimal   @map("shipping_mxn") @db.Decimal(10, 2)
+  totalMxn              Decimal   @map("total_mxn") @db.Decimal(10, 2)
+  currency              String    @default("MXN") @db.VarChar(3)
+  estimatedShipDate     DateTime  @map("estimated_ship_date") @db.Date
+  requiresInvoice       Boolean   @default(false) @map("requires_invoice")
+  warningsAcceptedAt    DateTime? @map("warnings_accepted_at")
+  stripePaymentIntentId String?   @map("stripe_payment_intent_id") @db.VarChar(255)
+  storeOrderId          String?   @map("store_order_id") @db.Uuid
+  errorMessage          String?   @map("error_message") @db.Text
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@map("store_checkout_drafts")
+}
+
+/// Strict Stripe webhook idempotency + error audit trail.
+model StripeWebhookEvent {
+  id             String    @id @default(uuid()) @db.Uuid
+  stripeEventId  String    @unique @map("stripe_event_id") @db.VarChar(255)
+  eventType      String    @map("event_type") @db.VarChar(120)
+  status         String    @db.VarChar(30)
+  processedAt    DateTime? @map("processed_at")
+  errorMessage   String?   @map("error_message") @db.Text
+  payloadSummary String?   @map("payload_summary") @db.Text
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  @@index([eventType])
+  @@map("stripe_webhook_events")
 }
 
 model StoreOrderLine {

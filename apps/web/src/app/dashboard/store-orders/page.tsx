@@ -68,10 +68,14 @@ export default function StoreOrdersPage() {
     }
   }
 
-  async function onRefund(order: StoreOrder, sealedReturn: boolean) {
+  async function onRefund(order: StoreOrder, restockSealed: boolean) {
     setError('');
     try {
-      await refund.mutateAsync({ id: order.id, sealedReturn });
+      await refund.mutateAsync({
+        id: order.id,
+        restockSealed,
+        sealedReturn: restockSealed,
+      });
     } catch (err: any) {
       setError(err?.message || 'No se pudo registrar el reembolso');
     }
@@ -142,6 +146,7 @@ export default function StoreOrdersPage() {
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <p className="font-medium">
+                  {order.orderNumber || order.id.slice(0, 8)} ·{' '}
                   {order.customer?.nombre} {order.customer?.apellido || ''}
                 </p>
                 <p className="text-sm text-muted-foreground">
@@ -152,6 +157,9 @@ export default function StoreOrdersPage() {
                   {order.shippingType === 'local' ? 'Local' : 'Nacional'} ·
                   salida {order.dispatchDate?.slice(0, 10) || '—'} · total $
                   {Number(order.total).toFixed(2)} MXN
+                  {order.stripeRefundId
+                    ? ` · refund ${order.stripeRefundId}`
+                    : ''}
                 </p>
               </div>
               {order.invoiceRequested && (

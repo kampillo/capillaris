@@ -14,20 +14,28 @@ import {
   Max,
   MaxLength,
   Min,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class UpdateStoreSettingsDto {
-  @ApiProperty({ example: 199 })
+  @ApiPropertyOptional({
+    example: 199,
+    description: 'Null = tarifa por confirmar (checkout cobra 0 MXN con etiqueta)',
+  })
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null && v !== undefined)
   @IsNumber()
   @Min(0)
-  shippingFeeNationalMxn: number;
+  shippingFeeNationalMxn?: number | null;
 
-  @ApiProperty({ example: 80 })
+  @ApiPropertyOptional({ example: 80 })
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null && v !== undefined)
   @IsNumber()
   @Min(0)
-  shippingFeeLocalMxn: number;
+  shippingFeeLocalMxn?: number | null;
 
   @ApiPropertyOptional({ example: 13 })
   @IsOptional()
@@ -41,6 +49,31 @@ export class UpdateStoreSettingsDto {
   @IsString()
   @MaxLength(64)
   timezone?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @ValidateIf((_, v) => v != null && v !== '')
+  @IsEmail()
+  @MaxLength(255)
+  billingEmail?: string | null;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  returnsContact?: string | null;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  privacyPolicyUrl?: string | null;
+
+  @ApiPropertyOptional({ type: [String], example: ['2026-12-25'] })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  holidays?: string[];
 }
 
 export class StoreOrderLineInputDto {
@@ -164,6 +197,19 @@ export class RefundStoreOrderDto {
   @IsOptional()
   @IsBoolean()
   sealedReturn?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Return sealed/unopened units to inventory (alias of sealedReturn)',
+  })
+  @IsOptional()
+  @IsBoolean()
+  restockSealed?: boolean;
+
+  @ApiPropertyOptional({ description: 'Partial refund amount in MXN' })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  amountMxn?: number;
 
   @IsOptional()
   @IsString()

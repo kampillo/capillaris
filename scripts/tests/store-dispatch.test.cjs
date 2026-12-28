@@ -5,7 +5,7 @@ require('ts-node').register({
   project: path.resolve(__dirname, '../../apps/api/tsconfig.json'),
   transpileOnly: true,
 });
-const { computeDispatchDate } = require('../../apps/api/src/modules/store/store.service');
+const { computeDispatchDate } = require('../../apps/api/src/modules/store/store-dispatch.util');
 
 function hermosilloInstant(y, m, d, hour) {
   // America/Hermosillo is UTC-7 year-round.
@@ -32,13 +32,17 @@ test('cutoff dispatch dates follow Hermosillo Mon–Sun table', () => {
 });
 
 test('price loader normalizes names for Excel↔catalog matching', () => {
-  const { normalize, stripPresentation, scoreMatch } = require('../store/load-confirmed-prices');
+  const { normalize, stripPresentation, scoreMatch } = require('../store/price-match');
   assert.equal(normalize('Minoxidil Cápsulas 2.5 mg'), normalize('Minoxidil Capsulas 2.5 mg'));
   assert.ok(
     scoreMatch(
-      { row: 1, name: 'Shampoo Climbazole', category: 'Kit', presentation: '250 ml', price: 500 },
-      { name: 'Shampoo Climbazole 250 ml', presentation: '250 ml' },
+      { row: 1, name: 'Shampoo Climbazole', category: 'Shampoo Capilar', presentation: '250 ml', price: 500 },
+      { name: 'Shampoo Climbazole 250 ml', presentation: '250 ml', kind: 'product' },
     ) >= 70,
   );
+  assert.equal(scoreMatch(
+    { row: 2, name: 'Kit Shampoo Climbazole, Shampoo Densité', category: 'Kit', presentation: '2 productos', price: 1000 },
+    { name: 'Shampoo Climbazole 250 ml', presentation: '250 ml', kind: 'product' },
+  ), 0);
   assert.equal(stripPresentation('Loción Capillaris Minoxidil 120 ml', '120 ml').includes('120'), false);
 });

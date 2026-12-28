@@ -203,17 +203,31 @@ export class CommercialCatalogService {
     const row = await this.prisma.storeSettings.findUnique({ where: { id: 1 } });
     if (!row) {
       return {
-        shippingFeeNationalMxn: 0,
-        shippingFeeLocalMxn: 0,
+        shippingFeeNationalMxn: null,
+        shippingFeeLocalMxn: null,
         cutoffHour: 13,
         timezone: "America/Hermosillo",
+        billingEmail: null,
+        returnsContact: null,
+        privacyPolicyUrl: null,
+        holidays: [] as string[],
       };
     }
     return {
-      shippingFeeNationalMxn: Number(row.shippingFeeNationalMxn),
-      shippingFeeLocalMxn: Number(row.shippingFeeLocalMxn),
+      shippingFeeNationalMxn:
+        row.shippingFeeNationalMxn == null
+          ? null
+          : Number(row.shippingFeeNationalMxn),
+      shippingFeeLocalMxn:
+        row.shippingFeeLocalMxn == null
+          ? null
+          : Number(row.shippingFeeLocalMxn),
       cutoffHour: row.cutoffHour,
       timezone: row.timezone,
+      billingEmail: row.billingEmail,
+      returnsContact: row.returnsContact,
+      privacyPolicyUrl: row.privacyPolicyUrl,
+      holidays: Array.isArray(row.holidays) ? (row.holidays as string[]) : [],
     };
   }
 
