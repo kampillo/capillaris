@@ -17,14 +17,28 @@ export default function StoreSettingsPage() {
   const [national, setNational] = useState('');
   const [local, setLocal] = useState('');
   const [cutoff, setCutoff] = useState('13');
+  const [billingEmail, setBillingEmail] = useState('');
+  const [returnsContact, setReturnsContact] = useState('');
+  const [privacyPolicyUrl, setPrivacyPolicyUrl] = useState('');
+  const [holidays, setHolidays] = useState('');
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     if (!data) return;
-    setNational(String(data.shippingFeeNationalMxn));
-    setLocal(String(data.shippingFeeLocalMxn));
+    setNational(
+      data.shippingFeeNationalMxn == null
+        ? ''
+        : String(data.shippingFeeNationalMxn),
+    );
+    setLocal(
+      data.shippingFeeLocalMxn == null ? '' : String(data.shippingFeeLocalMxn),
+    );
     setCutoff(String(data.cutoffHour));
+    setBillingEmail(data.billingEmail || '');
+    setReturnsContact(data.returnsContact || '');
+    setPrivacyPolicyUrl(data.privacyPolicyUrl || '');
+    setHolidays((data.holidays || []).join(', '));
   }, [data]);
 
   if (!authorized) return null;
@@ -33,24 +47,40 @@ export default function StoreSettingsPage() {
     e.preventDefault();
     setError('');
     setSaved(false);
-    const shippingFeeNationalMxn = Number(national);
-    const shippingFeeLocalMxn = Number(local);
+
+    const shippingFeeNationalMxn =
+      national.trim() === '' ? null : Number(national);
+    const shippingFeeLocalMxn = local.trim() === '' ? null : Number(local);
     const cutoffHour = Number(cutoff);
+
     if (
-      !Number.isFinite(shippingFeeNationalMxn) ||
-      shippingFeeNationalMxn < 0 ||
-      !Number.isFinite(shippingFeeLocalMxn) ||
-      shippingFeeLocalMxn < 0
+      (shippingFeeNationalMxn != null &&
+        (!Number.isFinite(shippingFeeNationalMxn) ||
+          shippingFeeNationalMxn < 0)) ||
+      (shippingFeeLocalMxn != null &&
+        (!Number.isFinite(shippingFeeLocalMxn) || shippingFeeLocalMxn < 0))
     ) {
-      setError('Las tarifas deben ser montos MXN válidos (≥ 0).');
+      setError(
+        'Las tarifas deben quedar vacías (por confirmar) o ser montos MXN ≥ 0.',
+      );
       return;
     }
+
+    const holidayList = holidays
+      .split(/[,\n]/)
+      .map((h) => h.trim())
+      .filter(Boolean);
+
     try {
       await update.mutateAsync({
         shippingFeeNationalMxn,
         shippingFeeLocalMxn,
         cutoffHour,
         timezone: 'America/Hermosillo',
+        billingEmail: billingEmail.trim() || null,
+        returnsContact: returnsContact.trim() || null,
+        privacyPolicyUrl: privacyPolicyUrl.trim() || null,
+        holidays: holidayList,
       });
       setSaved(true);
     } catch (err: any) {
@@ -63,8 +93,8 @@ export default function StoreSettingsPage() {
       <div>
         <h2 className="text-2xl font-bold tracking-tight">Envíos de tienda</h2>
         <p className="mt-0.5 text-sm text-muted-foreground">
-          Tarifas fijas nacional y local (Hermosillo) y corte de surtido a las
-          13:00 America/Hermosillo.
+          Tarifas, corte de surtido, contacto de facturación y avisos legales.
+          Deja una tarifa vacía para marcarla como «por confirmar».
         </p>
       </div>
 
@@ -98,7 +128,7 @@ export default function StoreSettingsPage() {
               value={national}
               onChange={(e) => setNational(e.target.value)}
               className="h-11"
-              required
+              placeholder="Vacío = por confirmar"
             />
           </div>
           <div className="space-y-1.5">
@@ -111,7 +141,7 @@ export default function StoreSettingsPage() {
               value={local}
               onChange={(e) => setLocal(e.target.value)}
               className="h-11"
-              required
+              placeholder="Vacío = por confirmar"
             />
           </div>
           <div className="space-y-1.5">
@@ -129,6 +159,45 @@ export default function StoreSettingsPage() {
             <p className="text-xs text-muted-foreground">
               Zona horaria fija: America/Hermosillo (UTC−7, sin DST).
             </p>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="billing-email">Email de facturación</Label>
+            <Input
+              id="billing-email"
+              type="email"
+              value={billingEmail}
+              onChange={(e) => setBillingEmail(e.target.value)}
+              className="h-11"
+              placeholder="facturacion@…"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="returns-contact">Contacto de devoluciones</Label>
+            <Input
+              id="returns-contact"
+              value={returnsContact}
+              onChange={(e) => setReturnsContact(e.target.value)}
+              className="h-11"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="privacy-url">URL aviso de privacidad</Label>
+            <Input
+              id="privacy-url"
+              value={privacyPolicyUrl}
+              onChange={(e) => setPrivacyPolicyUrl(e.target.value)}
+              className="h-11"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="holidays">Días festivos (YYYY-MM-DD)</Label>
+            <Input
+              id="holidays"
+              value={holidays}
+              onChange={(e) => setHolidays(e.target.value)}
+              className="h-11"
+              placeholder="2026-12-25, 2027-01-01"
+            />
           </div>
           <Button type="submit" disabled={update.isPending}>
             {update.isPending ? 'Guardando…' : 'Guardar'}

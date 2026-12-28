@@ -14,7 +14,10 @@
     "dev:web": "turbo dev --filter=@capillaris/web",
     "build:api": "turbo build --filter=@capillaris/api",
     "build:web": "turbo build --filter=@capillaris/web",
-    "prepare": "npm run --workspace @capillaris/shared build"
+    "prepare": "npm run --workspace @capillaris/shared build",
+    "store:load-prices": "ts-node --project scripts/tsconfig.json --transpile-only scripts/store/load-confirmed-prices.ts",
+    "store:sync-stripe": "ts-node --project scripts/tsconfig.json --transpile-only scripts/store/sync-stripe-catalog.ts",
+    "test:scripts": "node --test scripts/tests/*.test.cjs"
   },
   "devDependencies": {
     "turbo": "^2",

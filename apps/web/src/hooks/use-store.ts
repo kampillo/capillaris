@@ -2,10 +2,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 
 export interface StoreSettings {
-  shippingFeeNationalMxn: number;
-  shippingFeeLocalMxn: number;
+  shippingFeeNationalMxn: number | null;
+  shippingFeeLocalMxn: number | null;
   cutoffHour: number;
   timezone: string;
+  billingEmail?: string | null;
+  returnsContact?: string | null;
+  privacyPolicyUrl?: string | null;
+  holidays?: string[];
   updatedAt?: string;
 }
 
@@ -35,6 +39,7 @@ export interface StoreOrder {
   id: string;
   origin: string;
   status: 'paid' | 'por_surtir' | 'enviado' | 'entregado' | 'reembolsado';
+  orderNumber?: string | null;
   shippingType: 'national' | 'local';
   shippingFee: number;
   subtotal: number;
@@ -42,6 +47,7 @@ export interface StoreOrder {
   currency: string;
   trackingNumber?: string | null;
   invoiceRequested: boolean;
+  stripeRefundId?: string | null;
   dispatchDate?: string | null;
   paidAt?: string | null;
   shippedAt?: string | null;
@@ -64,10 +70,8 @@ export function useStoreSettings() {
 export function useUpdateStoreSettings() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (data: Partial<StoreSettings> & {
-      shippingFeeNationalMxn: number;
-      shippingFeeLocalMxn: number;
-    }) => api.put<StoreSettings>('/store/settings', data),
+    mutationFn: (data: Partial<StoreSettings>) =>
+      api.put<StoreSettings>('/store/settings', data),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['store-settings'] }),
   });
 }
@@ -111,12 +115,22 @@ export function useRefundStoreOrder() {
     mutationFn: ({
       id,
       sealedReturn,
+      restockSealed,
+      amountMxn,
       notes,
     }: {
       id: string;
       sealedReturn?: boolean;
+      restockSealed?: boolean;
+      amountMxn?: number;
       notes?: string;
-    }) => api.post<StoreOrder>(`/store/orders/${id}/refund`, { sealedReturn, notes }),
+    }) =>
+      api.post<StoreOrder>(`/store/orders/${id}/refund`, {
+        sealedReturn,
+        restockSealed,
+        amountMxn,
+        notes,
+      }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['store-orders'] }),
   });
 }

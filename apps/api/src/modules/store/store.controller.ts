@@ -108,6 +108,7 @@ export class StoreController {
 
   @Post('orders/:id/refund')
   @Roles('admin', 'inventory_manager')
+  @UseGuards(StoreAdminGuard)
   refund(
     @Param('id') id: string,
     @Body() dto: RefundStoreOrderDto,
@@ -118,6 +119,7 @@ export class StoreController {
 
   @Patch('orders/:id/refund')
   @Roles('admin', 'inventory_manager')
+  @UseGuards(StoreAdminGuard)
   refundPatch(
     @Param('id') id: string,
     @Body() dto: RefundStoreOrderDto,

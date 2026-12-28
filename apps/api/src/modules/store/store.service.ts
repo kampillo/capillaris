@@ -2,11 +2,17 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { StoreInventoryService } from './store-inventory.service';
+import { StripeService } from './stripe.service';
+import {
+  computeDispatchDate,
+  HERMOSILLO_TZ,
+} from './store-dispatch.util';
 import {
   CreateStoreOrderDto,
   RefundStoreOrderDto,
@@ -14,8 +20,10 @@ import {
   UpdateStoreSettingsDto,
   UpsertStoreCustomerDto,
 } from './dto/store.dto';
+import { AdminStripeRefundDto } from './dto/storefront-checkout.dto';
+import { generateOrderNumber } from './storefront-checkout.service';
 
-const HERMOSILLO_TZ = 'America/Hermosillo';
+export { computeDispatchDate } from './store-dispatch.util';
 
 function normalizeEmail(email: string) {
   return email.trim().toLowerCase();
@@ -27,132 +35,94 @@ function normalizePhone(phone: string) {
   return digits;
 }
 
-/** Weekday in America/Hermosillo: 0=Sun … 6=Sat */
-function hermosilloParts(date: Date) {
-  const fmt = new Intl.DateTimeFormat('en-US', {
-    timeZone: HERMOSILLO_TZ,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    hour12: false,
-    weekday: 'short',
-  });
-  const parts = Object.fromEntries(
-    fmt.formatToParts(date).map((p) => [p.type, p.value]),
-  );
-  const weekdayMap: Record<string, number> = {
-    Sun: 0,
-    Mon: 1,
-    Tue: 2,
-    Wed: 3,
-    Thu: 4,
-    Fri: 5,
-    Sat: 6,
-  };
-  return {
-    year: Number(parts.year),
-    month: Number(parts.month),
-    day: Number(parts.day),
-    hour: Number(parts.hour),
-    weekday: weekdayMap[parts.weekday] ?? 0,
-  };
-}
-
-function addCalendarDays(
-  y: number,
-  m: number,
-  d: number,
-  days: number,
-): { year: number; month: number; day: number } {
-  const dt = new Date(Date.UTC(y, m - 1, d + days));
-  return {
-    year: dt.getUTCFullYear(),
-    month: dt.getUTCMonth() + 1,
-    day: dt.getUTCDate(),
-  };
-}
-
-/**
- * Cutoff dispatch date per spec §5.1 (America/Hermosillo, cutoff default 13:00).
- * Holidays are [pendiente] and intentionally ignored.
- */
-export function computeDispatchDate(
-  paidAt: Date,
-  cutoffHour = 13,
-): Date {
-  const p = hermosilloParts(paidAt);
-  let target: { year: number; month: number; day: number };
-
-  if (p.weekday >= 1 && p.weekday <= 4) {
-    // Mon–Thu
-    target =
-      p.hour < cutoffHour
-        ? { year: p.year, month: p.month, day: p.day }
-        : addCalendarDays(p.year, p.month, p.day, 1);
-  } else if (p.weekday === 5) {
-    // Friday
-    target =
-      p.hour < cutoffHour
-        ? { year: p.year, month: p.month, day: p.day }
-        : addCalendarDays(p.year, p.month, p.day, 3); // → Monday
-  } else if (p.weekday === 6) {
-    // Saturday → Monday
-    target = addCalendarDays(p.year, p.month, p.day, 2);
-  } else {
-    // Sunday → Monday
-    target = addCalendarDays(p.year, p.month, p.day, 1);
-  }
-
-  return new Date(
-    Date.UTC(target.year, target.month - 1, target.day),
-  );
+function moneyOrNull(value: number | null | undefined): number | null {
+  if (value == null) return null;
+  return Number(value);
 }
 
 @Injectable()
 export class StoreService {
+  private readonly logger = new Logger(StoreService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly inventory: StoreInventoryService,
+    private readonly stripe: StripeService,
   ) {}
 
   async getSettings() {
     const row =
       (await this.prisma.storeSettings.findUnique({ where: { id: 1 } })) ??
       (await this.prisma.storeSettings.create({ data: { id: 1 } }));
-    return {
-      shippingFeeNationalMxn: Number(row.shippingFeeNationalMxn),
-      shippingFeeLocalMxn: Number(row.shippingFeeLocalMxn),
-      cutoffHour: row.cutoffHour,
-      timezone: row.timezone,
-      updatedAt: row.updatedAt,
-    };
+    return this.serializeSettings(row);
   }
 
   async updateSettings(dto: UpdateStoreSettingsDto, userId?: string) {
+    const holidays =
+      dto.holidays === undefined
+        ? undefined
+        : Array.isArray(dto.holidays)
+          ? dto.holidays
+          : [];
     const row = await this.prisma.storeSettings.upsert({
       where: { id: 1 },
       create: {
         id: 1,
-        shippingFeeNationalMxn: dto.shippingFeeNationalMxn,
-        shippingFeeLocalMxn: dto.shippingFeeLocalMxn,
+        shippingFeeNationalMxn: dto.shippingFeeNationalMxn ?? null,
+        shippingFeeLocalMxn: dto.shippingFeeLocalMxn ?? null,
         cutoffHour: dto.cutoffHour ?? 13,
         timezone: dto.timezone ?? HERMOSILLO_TZ,
+        billingEmail: dto.billingEmail ?? null,
+        returnsContact: dto.returnsContact ?? null,
+        privacyPolicyUrl: dto.privacyPolicyUrl ?? null,
+        holidays: holidays ?? [],
         updatedBy: userId,
       },
       update: {
-        shippingFeeNationalMxn: dto.shippingFeeNationalMxn,
-        shippingFeeLocalMxn: dto.shippingFeeLocalMxn,
+        ...(dto.shippingFeeNationalMxn !== undefined && {
+          shippingFeeNationalMxn: dto.shippingFeeNationalMxn,
+        }),
+        ...(dto.shippingFeeLocalMxn !== undefined && {
+          shippingFeeLocalMxn: dto.shippingFeeLocalMxn,
+        }),
         ...(dto.cutoffHour !== undefined && { cutoffHour: dto.cutoffHour }),
         ...(dto.timezone !== undefined && { timezone: dto.timezone }),
+        ...(dto.billingEmail !== undefined && {
+          billingEmail: dto.billingEmail || null,
+        }),
+        ...(dto.returnsContact !== undefined && {
+          returnsContact: dto.returnsContact || null,
+        }),
+        ...(dto.privacyPolicyUrl !== undefined && {
+          privacyPolicyUrl: dto.privacyPolicyUrl || null,
+        }),
+        ...(holidays !== undefined && { holidays }),
         updatedBy: userId,
       },
     });
+    return this.serializeSettings(row);
+  }
+
+  private serializeSettings(row: {
+    shippingFeeNationalMxn: Prisma.Decimal | null;
+    shippingFeeLocalMxn: Prisma.Decimal | null;
+    cutoffHour: number;
+    timezone: string;
+    billingEmail: string | null;
+    returnsContact: string | null;
+    privacyPolicyUrl: string | null;
+    holidays: Prisma.JsonValue;
+    updatedAt: Date;
+  }) {
     return {
-      shippingFeeNationalMxn: Number(row.shippingFeeNationalMxn),
-      shippingFeeLocalMxn: Number(row.shippingFeeLocalMxn),
+      shippingFeeNationalMxn: moneyOrNull(row.shippingFeeNationalMxn as any),
+      shippingFeeLocalMxn: moneyOrNull(row.shippingFeeLocalMxn as any),
       cutoffHour: row.cutoffHour,
       timezone: row.timezone,
+      billingEmail: row.billingEmail,
+      returnsContact: row.returnsContact,
+      privacyPolicyUrl: row.privacyPolicyUrl,
+      holidays: Array.isArray(row.holidays) ? (row.holidays as string[]) : [],
       updatedAt: row.updatedAt,
     };
   }
@@ -264,8 +234,8 @@ export class StoreService {
     const shippingFee =
       dto.shippingFee ??
       (dto.shippingType === 'local'
-        ? settings.shippingFeeLocalMxn
-        : settings.shippingFeeNationalMxn);
+        ? settings.shippingFeeLocalMxn ?? 0
+        : settings.shippingFeeNationalMxn ?? 0);
 
     const productIds = [...new Set(dto.lines.map((l) => l.productId))];
     const products = await this.prisma.product.findMany({
@@ -304,7 +274,11 @@ export class StoreService {
     });
     const total = subtotal + shippingFee;
     const paidAt = new Date();
-    const dispatchDate = computeDispatchDate(paidAt, settings.cutoffHour);
+    const dispatchDate = computeDispatchDate(
+      paidAt,
+      settings.cutoffHour,
+      settings.holidays,
+    );
 
     try {
       const order = await this.prisma.$transaction(
@@ -315,6 +289,7 @@ export class StoreService {
               origin: 'tienda_en_linea',
               status: 'por_surtir',
               storeCustomerId: customer.id,
+              orderNumber: generateOrderNumber(paidAt),
               idempotencyKey: dto.idempotencyKey,
               stripeSessionId: dto.stripeSessionId || null,
               stripePaymentIntentId: dto.stripePaymentIntentId || null,
@@ -418,35 +393,91 @@ export class StoreService {
     return this.serializeOrder(updated);
   }
 
-  async refundOrder(id: string, dto: RefundStoreOrderDto, userId?: string) {
+  async refundOrder(
+    id: string,
+    dto: RefundStoreOrderDto | AdminStripeRefundDto,
+    userId?: string,
+  ) {
+    const restockSealed =
+      ('restockSealed' in dto && dto.restockSealed === true) ||
+      dto.sealedReturn === true;
+    const amountMxn =
+      'amountMxn' in dto && dto.amountMxn != null
+        ? Number(dto.amountMxn)
+        : undefined;
+
+    const order = await this.prisma.storeOrder.findUnique({ where: { id } });
+    if (!order) throw new NotFoundException('Pedido no encontrado');
+    if (order.status === 'reembolsado' && !amountMxn) {
+      return this.getOrder(id);
+    }
+    if (!['por_surtir', 'enviado', 'entregado', 'paid', 'reembolsado'].includes(order.status)) {
+      throw new BadRequestException('Estado no admite reembolso');
+    }
+
+    let stripeRefundId = order.stripeRefundId;
+    if (order.stripePaymentIntentId && this.stripe.isConfigured()) {
+      try {
+        const refund = await this.stripe.createRefund({
+          paymentIntentId: order.stripePaymentIntentId,
+          amountCents:
+            amountMxn != null && Number.isFinite(amountMxn)
+              ? Math.round(amountMxn * 100)
+              : undefined,
+          metadata: {
+            storeOrderId: order.id,
+            restockSealed: restockSealed ? 'true' : 'false',
+          },
+        });
+        stripeRefundId = refund.id;
+      } catch (err: any) {
+        this.logger.error(
+          `Stripe refund failed for order ${id}: ${err?.message}`,
+        );
+        throw new BadRequestException(
+          `No se pudo emitir el reembolso en Stripe: ${err?.message || 'error'}`,
+        );
+      }
+    } else if (!order.stripePaymentIntentId) {
+      this.logger.warn(
+        `Order ${id} refunded without Stripe payment intent (manual/admin path)`,
+      );
+    }
+
+    const isPartial =
+      amountMxn != null &&
+      Number.isFinite(amountMxn) &&
+      amountMxn > 0 &&
+      amountMxn < Number(order.total);
+
     return this.prisma.$transaction(
       async (tx) => {
         await tx.$queryRaw`SELECT id FROM store_orders WHERE id = ${id}::uuid FOR UPDATE`;
-        const order = await tx.storeOrder.findUnique({ where: { id } });
-        if (!order) throw new NotFoundException('Pedido no encontrado');
-        if (order.status === 'reembolsado') {
-          return this.serializeOrder(
-            await tx.storeOrder.findUniqueOrThrow({
-              where: { id },
-              include: { customer: true, lines: true },
-            }),
-          );
+        const locked = await tx.storeOrder.findUnique({ where: { id } });
+        if (!locked) throw new NotFoundException('Pedido no encontrado');
+
+        if (!isPartial) {
+          await this.inventory.releaseCommitments(tx, id, {
+            sealedReturn: restockSealed,
+            userId,
+          });
         }
-        if (!['por_surtir', 'enviado', 'entregado', 'paid'].includes(order.status)) {
-          throw new BadRequestException('Estado no admite reembolso');
-        }
-        await this.inventory.releaseCommitments(tx, id, {
-          sealedReturn: dto.sealedReturn === true,
-          userId,
-        });
+
         const updated = await tx.storeOrder.update({
           where: { id },
           data: {
-            status: 'reembolsado',
-            refundedAt: new Date(),
-            notes: dto.notes
-              ? [order.notes, dto.notes].filter(Boolean).join('\n')
-              : order.notes,
+            status: isPartial ? locked.status : 'reembolsado',
+            refundedAt: isPartial ? locked.refundedAt : new Date(),
+            stripeRefundId,
+            notes: [
+              locked.notes,
+              dto.notes,
+              stripeRefundId ? `Stripe refund ${stripeRefundId}` : null,
+              isPartial ? `Reembolso parcial ${amountMxn} MXN` : null,
+              restockSealed ? 'Restock sellado aplicado' : null,
+            ]
+              .filter(Boolean)
+              .join('\n'),
             updatedBy: userId,
           },
           include: { customer: true, lines: true },

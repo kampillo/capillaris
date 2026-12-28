@@ -301,11 +301,28 @@ export interface StorefrontCatalogProduct {
 }
 
 export interface StoreSettings {
-  shippingFeeNationalMxn: number;
-  shippingFeeLocalMxn: number;
+  shippingFeeNationalMxn: number | null;
+  shippingFeeLocalMxn: number | null;
   cutoffHour: number;
   timezone: string;
+  billingEmail?: string | null;
+  returnsContact?: string | null;
+  privacyPolicyUrl?: string | null;
+  holidays?: string[];
   updatedAt?: string;
+}
+
+/** Public storefront settings (landing /tienda). */
+export interface StorefrontPublicSettings {
+  localShippingMxn: number | null;
+  nationalShippingMxn: number | null;
+  cutoffHourHermosillo: number;
+  cutoffTimezone: string;
+  billingEmail: string | null;
+  returnsContact: string | null;
+  privacyPolicyUrl: string | null;
+  holidays: string[];
+  stripeCheckoutEnabled: boolean;
 }
 
 export interface StoreCustomer {
@@ -337,6 +354,7 @@ export interface StoreOrder {
   origin: 'tienda_en_linea';
   status: 'paid' | 'por_surtir' | 'enviado' | 'entregado' | 'reembolsado';
   storeCustomerId: string;
+  orderNumber?: string | null;
   shippingType: 'national' | 'local';
   shippingFee: number;
   subtotal: number;
@@ -344,6 +362,10 @@ export interface StoreOrder {
   currency: string;
   trackingNumber?: string | null;
   invoiceRequested: boolean;
+  warningsAcceptedAt?: string | null;
+  stripeSessionId?: string | null;
+  stripePaymentIntentId?: string | null;
+  stripeRefundId?: string | null;
   dispatchDate?: string | null;
   paidAt?: string | null;
   shippedAt?: string | null;
