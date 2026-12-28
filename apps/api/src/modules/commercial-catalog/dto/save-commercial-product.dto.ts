@@ -35,6 +35,14 @@ export class SaveCommercialProductDto {
   @IsInt() @Min(0) @Max(100000) sortOrder: number;
   @IsArray() @ArrayMaxSize(50) @ValidateNested({ each: true }) @Type(() => CommercialComponentDto) components: CommercialComponentDto[];
   @IsOptional() @IsInt() @Min(1) version?: number;
+  @IsOptional() @IsString() @MaxLength(10000) sanitaryLegend?: string | null;
+  @IsOptional() @IsString() @MaxLength(120) sanitaryRegistry?: string | null;
+  @IsOptional() @IsString() @MaxLength(120) advertisingPermit?: string | null;
+  @IsOptional() @IsBoolean() requiresWarningAck?: boolean;
+  /** Confirm published MXN price when provided with a positive unit price on the product. */
+  @IsOptional() @IsIn(['pending', 'confirmed']) priceState?: string;
+  /** Mark inventory as initialized so stock movements are allowed. */
+  @IsOptional() @IsIn(['uninitialized', 'initialized']) inventoryState?: string;
 }
 
 export class CommercialListQueryDto {

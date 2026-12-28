@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Users, ArrowRight, Calendar, CheckCircle2, Loader2, FileSearch, Merge } from 'lucide-react';
+import { Users, ArrowRight, Calendar, CheckCircle2, Loader2, FileSearch, Merge, Truck } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -41,6 +41,14 @@ const settingsLinks = [
     icon: FileSearch,
     iconBg: 'bg-purple-50',
     iconColor: 'text-purple-600',
+  },
+  {
+    title: 'Envíos de tienda',
+    description: 'Tarifas fijas nacional/local y hora de corte de surtido',
+    href: '/dashboard/settings/store',
+    icon: Truck,
+    iconBg: 'bg-emerald-50',
+    iconColor: 'text-emerald-600',
   },
 ];
 

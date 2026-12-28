@@ -29,6 +29,10 @@ export interface StorefrontDetails {
   sortOrder: number;
   inventoryState?: string;
   priceState?: string;
+  sanitaryLegend?: string | null;
+  sanitaryRegistry?: string | null;
+  advertisingPermit?: string | null;
+  requiresWarningAck?: boolean;
 }
 export interface Product {
   kind: "product" | "kit";

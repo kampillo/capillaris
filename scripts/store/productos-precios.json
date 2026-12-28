@@ -1,0 +1,233 @@
+[
+  {
+    "row": 2,
+    "name": "Loción Capillaris Minoxidil",
+    "category": "Loción Capilar",
+    "presentation": "120 ml",
+    "price": 1100.0
+  },
+  {
+    "row": 3,
+    "name": "Loción Minoxidil + Dutasteride",
+    "category": "Loción Capilar",
+    "presentation": "120 ml",
+    "price": 1300.0
+  },
+  {
+    "row": 4,
+    "name": "Minoxidil Cápsulas 1 mg",
+    "category": "Cápsulas Orales",
+    "presentation": "30 cápsulas",
+    "price": 1000.0
+  },
+  {
+    "row": 5,
+    "name": "Minoxidil Cápsulas 2.5 mg",
+    "category": "Cápsulas Orales",
+    "presentation": "30 cápsulas",
+    "price": 1000.0
+  },
+  {
+    "row": 6,
+    "name": "Minoxidil Cápsulas 5 mg",
+    "category": "Cápsulas Orales",
+    "presentation": "30 cápsulas",
+    "price": 1000.0
+  },
+  {
+    "row": 7,
+    "name": "Shampoo Climbazole",
+    "category": "Shampoo Capilar",
+    "presentation": "250 ml",
+    "price": 500.0
+  },
+  {
+    "row": 8,
+    "name": "Shampoo Ácido Salicílico",
+    "category": "Shampoo Capilar",
+    "presentation": "250 ml",
+    "price": 500.0
+  },
+  {
+    "row": 9,
+    "name": "Shampoo Uso Diario Densité",
+    "category": "Shampoo Capilar",
+    "presentation": "200 ml",
+    "price": 500.0
+  },
+  {
+    "row": 10,
+    "name": "Acondicionador Denisté",
+    "category": "Shampoo Capilar",
+    "presentation": "200 ml",
+    "price": 500.0
+  },
+  {
+    "row": 11,
+    "name": "Dutasteride Cápsulas 0.5 mg",
+    "category": "Cápsulas Orales",
+    "presentation": "30 cápsulas",
+    "price": 1000.0
+  },
+  {
+    "row": 12,
+    "name": "Finasterida 1 mg",
+    "category": "Cápsulas Orales",
+    "presentation": "30 cápsulas",
+    "price": 1000.0
+  },
+  {
+    "row": 13,
+    "name": "NAD+ Resveratrol",
+    "category": "Suplemento Alimenticio",
+    "presentation": "60 cápsulas",
+    "price": 500.0
+  },
+  {
+    "row": 14,
+    "name": "Saw Palmetto",
+    "category": "Suplemento Alimenticio",
+    "presentation": "60 cápsulas",
+    "price": 500.0
+  },
+  {
+    "row": 15,
+    "name": "Shampoo Sanicapyl",
+    "category": "Shampoo Capilar",
+    "presentation": "250 ml",
+    "price": 500.0
+  },
+  {
+    "row": 16,
+    "name": "Minerales Trico Advance",
+    "category": "Suplemento Alimenticio",
+    "presentation": "60 cápsulas",
+    "price": 500.0
+  },
+  {
+    "row": 17,
+    "name": "Vitamina D",
+    "category": "Suplemento Alimenticio",
+    "presentation": "30 cápsulas",
+    "price": 500.0
+  },
+  {
+    "row": 18,
+    "name": "Kit Shampoo Climbazole, Shampoo Ácido Salicílico, Loción Minoxidil y Dutasteride Oral",
+    "category": "Kit",
+    "presentation": "4 productos",
+    "price": 3300.0
+  },
+  {
+    "row": 19,
+    "name": "Kit Shampoo Climbazole, Shampoo Ácido Salicílico, Loción Minoxidil + Dutasteride, Dutasteride Oral.",
+    "category": "Kit",
+    "presentation": "4 productos",
+    "price": 3300.0
+  },
+  {
+    "row": 20,
+    "name": "Kit Shampoo Climbazole, Shampoo Ácido Salicílico, Minoxidil 1% Oral.",
+    "category": "Kit",
+    "presentation": "3 productos",
+    "price": 2000.0
+  },
+  {
+    "row": 21,
+    "name": "Kit Shampoo Climbazole, Shampoo Ácido Salicílico, Minoxidil 2.5% Oral y Dutasteride Oral.",
+    "category": "Kit",
+    "presentation": "4 productos",
+    "price": 3000.0
+  },
+  {
+    "row": 22,
+    "name": "Kit Shampoo Climbazole, Shampoo Ácido Salicílico, Minoxidil 5% Oral y Dutasteride Oral.",
+    "category": "Kit",
+    "presentation": "4 productos",
+    "price": 3000.0
+  },
+  {
+    "row": 23,
+    "name": "Kit Shampoo Climbazole, Shampoo Ácido Salicílico, Loción Minoxidil",
+    "category": "Kit",
+    "presentation": "3 productos",
+    "price": 2100.0
+  },
+  {
+    "row": 24,
+    "name": "Kit Shampoo Climbazole, Shampoo Ácido Salicílico, Loción Minoxidil + Dutasteride",
+    "category": "Kit",
+    "presentation": "3 productos",
+    "price": 2300.0
+  },
+  {
+    "row": 25,
+    "name": "Kit Shampoo Climbazole, Shampoo Ácido Salicílico, Minoxidil Oral 1%",
+    "category": "Kit",
+    "presentation": "3 productos",
+    "price": 2000.0
+  },
+  {
+    "row": 26,
+    "name": "Kit Shampoo Climbazole, Shampoo Ácido Salicílico, Minoxidil Oral 2.5%",
+    "category": "Kit",
+    "presentation": "3 productos",
+    "price": 2000.0
+  },
+  {
+    "row": 27,
+    "name": "Kit Shampoo Climbazole, Shampoo Ácido Salicílico, Minoxidil Oral 5%",
+    "category": "Kit",
+    "presentation": "3 productos",
+    "price": 2000.0
+  },
+  {
+    "row": 28,
+    "name": "Kit Shampoo Climbazole, Shampoo Ácido Salicílico, Dutasteride Oral",
+    "category": "Kit",
+    "presentation": "3 productos",
+    "price": 2000.0
+  },
+  {
+    "row": 29,
+    "name": "Kit Minoxidil Oral 2.5%, Dutasteride Oral",
+    "category": "Kit",
+    "presentation": "2 productos",
+    "price": 2000.0
+  },
+  {
+    "row": 30,
+    "name": "Kit Minoxidil Oral 5%, Dutasteride Oral",
+    "category": "Kit",
+    "presentation": "2 productos",
+    "price": 2000.0
+  },
+  {
+    "row": 31,
+    "name": "Kit Shampoo Climbazole, Shampoo Ácido Salicílilco",
+    "category": "Kit",
+    "presentation": "2 productos",
+    "price": 1000.0
+  },
+  {
+    "row": 32,
+    "name": "Kit Shampoo Climbazole, Shampoo Densité",
+    "category": "Kit",
+    "presentation": "2 productos",
+    "price": 1000.0
+  },
+  {
+    "row": 33,
+    "name": "Kit Shampoo Ácido Salicílico, Shampoo Densité",
+    "category": "Kit",
+    "presentation": "2 productos",
+    "price": 1000.0
+  },
+  {
+    "row": 34,
+    "name": "Kit Shampoo Uso Diario Densité, Acondicionador Densité",
+    "category": "Kit",
+    "presentation": "2 productos",
+    "price": 1000.0
+  }
+]

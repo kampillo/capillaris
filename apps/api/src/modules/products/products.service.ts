@@ -115,9 +115,22 @@ export class ProductsService {
             throw new BadRequestException(
               "No se puede reutilizar inventario anterior para esta ficha sin inicializar",
             );
-          if (initialStock && (kind === "kit" || hasStore))
+          if (initialStock && kind === "kit")
             throw new BadRequestException(
-              "Inventario sin inicializar; esta etapa no admite cargar existencias",
+              "Los kits virtuales no tienen existencias propias",
+            );
+          if (
+            initialStock &&
+            hasStore &&
+            old?.commercialListing?.inventoryState === "uninitialized" &&
+            !(
+              storefront &&
+              (storefront as { inventoryState?: string }).inventoryState ===
+                "initialized"
+            )
+          )
+            throw new BadRequestException(
+              "Marca el inventario como inicializado antes de cargar existencias",
             );
           const product = id
             ? await tx.product.update({
@@ -163,25 +176,32 @@ export class ProductsService {
                 })),
               });
           }
-          const previousProfile = old?.commercialListing;
+            const previousProfile = old?.commercialListing;
+          const storefrontFields = [
+            "publicId",
+            "category",
+            "contents",
+            "usage",
+            "cautions",
+            "reviewNote",
+            "width",
+            "height",
+            "gallery",
+            "publication",
+            "featured",
+            "sortOrder",
+            "sanitaryLegend",
+            "sanitaryRegistry",
+            "advertisingPermit",
+            "requiresWarningAck",
+            "priceState",
+            "inventoryState",
+          ] as const;
           const effective =
             storefront ||
             (previousProfile
               ? (Object.fromEntries(
-                  [
-                    "publicId",
-                    "category",
-                    "contents",
-                    "usage",
-                    "cautions",
-                    "reviewNote",
-                    "width",
-                    "height",
-                    "gallery",
-                    "publication",
-                    "featured",
-                    "sortOrder",
-                  ].map((k) => [k, (previousProfile as any)[k]]),
+                  storefrontFields.map((k) => [k, (previousProfile as any)[k]]),
                 ) as unknown as NonNullable<CreateProductDto["storefront"]>)
               : undefined);
           if (effective) {
@@ -226,8 +246,49 @@ export class ProductsService {
               "https://www.capillaris.com.mx",
               "https://capillaris-landing.vercel.app",
             ]);
+
+            let priceState =
+              effective.priceState ||
+              previousProfile?.priceState ||
+              "pending";
+            if (priceState === "confirmed" && product.unitPrice == null) {
+              throw new BadRequestException(
+                "Confirma un precio MXN antes de marcar el precio como confirmado",
+              );
+            }
+            if (
+              priceState !== "confirmed" &&
+              product.unitPrice != null &&
+              Number(product.unitPrice) >= 0 &&
+              effective.priceState !== "pending"
+            ) {
+              priceState = "confirmed";
+            }
+
+            const inventoryState =
+              effective.inventoryState ||
+              previousProfile?.inventoryState ||
+              "uninitialized";
+
             const profile = {
-              ...effective,
+              publicId: effective.publicId,
+              category: effective.category,
+              contents: effective.contents,
+              usage: effective.usage,
+              cautions: effective.cautions,
+              reviewNote: effective.reviewNote ?? null,
+              width: effective.width,
+              height: effective.height,
+              gallery: effective.gallery.map((g) => ({ ...g })),
+              publication: effective.publication,
+              featured: effective.featured,
+              sortOrder: effective.sortOrder,
+              sanitaryLegend: effective.sanitaryLegend ?? null,
+              sanitaryRegistry: effective.sanitaryRegistry ?? null,
+              advertisingPermit: effective.advertisingPermit ?? null,
+              requiresWarningAck: effective.requiresWarningAck ?? false,
+              priceState,
+              inventoryState,
               name: product.name,
               sku: product.sku,
               description: product.description || "",
@@ -235,7 +296,6 @@ export class ProductsService {
               presentation: product.presentation || "",
               kind: product.kind,
               version: product.version,
-              gallery: effective.gallery.map((g) => ({ ...g })),
             };
             await tx.commercialProduct.upsert({
               where: { productId: product.id },
@@ -248,8 +308,27 @@ export class ProductsService {
               update: { ...profile, updatedBy: userId },
             });
           }
-          // Absence remains absence. Only an explicit legacy non-commercial stock request retains its old flow.
+
+          // Auto-confirm commercial price when unitPrice is saved on a listed product.
+          if (
+            product.unitPrice != null &&
+            (hasStore || old?.commercialListing) &&
+            !storefront?.priceState
+          ) {
+            await tx.commercialProduct.updateMany({
+              where: { productId: product.id, priceState: "pending" },
+              data: { priceState: "confirmed", updatedBy: userId },
+            });
+          }
+
+          // Absence remains absence. Explicit initial stock creates balance + movement.
           if (!id && initialStock && initialStock > 0) {
+            if (hasStore) {
+              await tx.commercialProduct.updateMany({
+                where: { productId: product.id },
+                data: { inventoryState: "initialized", updatedBy: userId },
+              });
+            }
             await tx.stockMovement.create({
               data: {
                 productId: product.id,
@@ -262,6 +341,35 @@ export class ProductsService {
             });
             await tx.stockBalance.create({
               data: { productId: product.id, currentQuantity: initialStock },
+            });
+          } else if (
+            id &&
+            initialStock &&
+            initialStock > 0 &&
+            hasStore &&
+            old?.commercialListing?.inventoryState !== "initialized"
+          ) {
+            await tx.commercialProduct.updateMany({
+              where: { productId: product.id },
+              data: { inventoryState: "initialized", updatedBy: userId },
+            });
+            await tx.stockMovement.create({
+              data: {
+                productId: product.id,
+                movementType: "entrada",
+                reason: initialStockReason || "compra",
+                quantity: initialStock,
+                notes: "Stock inicial",
+                createdBy: userId,
+              },
+            });
+            await tx.stockBalance.upsert({
+              where: { productId: product.id },
+              update: { currentQuantity: { increment: initialStock } },
+              create: {
+                productId: product.id,
+                currentQuantity: initialStock,
+              },
             });
           }
           return tx.product.findUniqueOrThrow({

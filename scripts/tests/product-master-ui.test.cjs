@@ -96,12 +96,12 @@ test("one form saves master fields with the Tienda extension and excludes intern
   assert.equal(submitted.version, 5);
   assert.equal(submitted.storefront.publicId, shop.publicId);
   assert.deepEqual(submitted.storefront.gallery, shop.gallery);
+  assert.equal(submitted.storefront.priceState, "pending");
+  assert.equal(submitted.storefront.inventoryState, "uninitialized");
   for (const key of [
     "productId",
     "sourceKey",
     "sourceHash",
-    "inventoryState",
-    "priceState",
     "name",
     "sku",
     "description",

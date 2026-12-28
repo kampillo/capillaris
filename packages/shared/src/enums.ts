@@ -89,10 +89,10 @@ export enum DonorZoneAssessment {
 }
 
 // Inventory enums
+/** Direction of a physical stock change. Adjustments use entrada/salida + AJUSTE_MANUAL. */
 export enum StockMovementType {
   ENTRADA = 'entrada',
   SALIDA = 'salida',
-  AJUSTE = 'ajuste',
 }
 
 export enum StockMovementReason {
@@ -102,6 +102,36 @@ export enum StockMovementReason {
   AJUSTE_MANUAL = 'ajuste_manual',
   MERMA = 'merma',
   DEVOLUCION = 'devolucion',
+  VENTA_TIENDA = 'venta_tienda',
+}
+
+export enum CommercialPriceState {
+  PENDING = 'pending',
+  CONFIRMED = 'confirmed',
+}
+
+export enum CommercialInventoryState {
+  UNINITIALIZED = 'uninitialized',
+  INITIALIZED = 'initialized',
+}
+
+export enum StoreOrderStatus {
+  PAID = 'paid',
+  POR_SURTIR = 'por_surtir',
+  ENVIADO = 'enviado',
+  ENTREGADO = 'entregado',
+  REEMBOLSADO = 'reembolsado',
+}
+
+export enum StoreShippingType {
+  NATIONAL = 'national',
+  LOCAL = 'local',
+}
+
+export enum StockCommitmentStatus {
+  ACTIVE = 'active',
+  RELEASED = 'released',
+  FULFILLED = 'fulfilled',
 }
 
 // Reminder enums

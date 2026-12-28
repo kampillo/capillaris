@@ -263,6 +263,98 @@ export interface StockBalance {
   updatedAt: string;
 }
 
+export interface StorefrontPrice {
+  status: 'pending' | 'confirmed';
+  amount?: number;
+  currency?: 'MXN';
+}
+
+export interface StorefrontAvailability {
+  status: 'uninitialized' | 'available' | 'out_of_stock';
+  quantity?: number;
+}
+
+export interface StorefrontCatalogProduct {
+  id: string;
+  name: string;
+  category: string;
+  presentation: string;
+  description: string;
+  contents: string[];
+  usage: string;
+  cautions: string[];
+  reviewNote?: string;
+  image: string;
+  width: number;
+  height: number;
+  gallery: { src: string; label: string; width: number; height: number }[];
+  kind: 'product' | 'kit';
+  featured: boolean;
+  sortOrder: number;
+  components: { id: string; quantity: number }[];
+  availability: StorefrontAvailability;
+  price: StorefrontPrice;
+  sanitaryLegend?: string | null;
+  sanitaryRegistry?: string | null;
+  advertisingPermit?: string | null;
+  requiresWarningAck?: boolean;
+}
+
+export interface StoreSettings {
+  shippingFeeNationalMxn: number;
+  shippingFeeLocalMxn: number;
+  cutoffHour: number;
+  timezone: string;
+  updatedAt?: string;
+}
+
+export interface StoreCustomer {
+  id: string;
+  nombre: string;
+  apellido?: string | null;
+  email: string;
+  phone: string;
+  patientId?: string | null;
+  city?: string | null;
+  state?: string | null;
+  postalCode?: string | null;
+  country: string;
+}
+
+export interface StoreOrderLine {
+  id: string;
+  productId: string;
+  publicId?: string | null;
+  productName: string;
+  presentation?: string | null;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+}
+
+export interface StoreOrder {
+  id: string;
+  origin: 'tienda_en_linea';
+  status: 'paid' | 'por_surtir' | 'enviado' | 'entregado' | 'reembolsado';
+  storeCustomerId: string;
+  shippingType: 'national' | 'local';
+  shippingFee: number;
+  subtotal: number;
+  total: number;
+  currency: string;
+  trackingNumber?: string | null;
+  invoiceRequested: boolean;
+  dispatchDate?: string | null;
+  paidAt?: string | null;
+  shippedAt?: string | null;
+  deliveredAt?: string | null;
+  refundedAt?: string | null;
+  customer?: StoreCustomer;
+  lines?: StoreOrderLine[];
+  createdAt: string;
+  updatedAt: string;
+}
+
 // Patient Image
 export interface PatientImage extends BaseEntity {
   patientId: string;

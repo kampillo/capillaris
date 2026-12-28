@@ -44,9 +44,22 @@ export class InventoryService {
   async createMovement(dto: CreateStockMovementDto, userId?: string) {
     if (dto.relatedEntityType === 'delivery') throw new BadRequestException('Usa el flujo de Entregas para registrar o revertir una entrega');
     if (!['entrada', 'salida'].includes(dto.movementType) || !Number.isInteger(dto.quantity) || dto.quantity < 1) throw new BadRequestException('Usa una entrada o salida con cantidad positiva');
-    const product = await this.prisma.product.findUnique({ where: { id: dto.productId } });
+    const product = await this.prisma.product.findUnique({
+      where: { id: dto.productId },
+      include: { commercialListing: true },
+    });
     if (!product || !product.isActive) throw new NotFoundException('Producto no disponible');
+    if (product.kind === 'kit') {
+      throw new BadRequestException('Los kits virtuales no tienen existencias propias');
+    }
     return this.prisma.$transaction(async tx => {
+      // First physical movement initializes commercial inventory when still pending.
+      if (product.commercialListing?.inventoryState === 'uninitialized') {
+        await tx.commercialProduct.update({
+          where: { productId: dto.productId },
+          data: { inventoryState: 'initialized', updatedBy: userId },
+        });
+      }
       if (dto.movementType === 'entrada') {
         await tx.stockBalance.upsert({ where: { productId: dto.productId }, update: { currentQuantity: { increment: dto.quantity } }, create: { productId: dto.productId, currentQuantity: dto.quantity } });
       } else {

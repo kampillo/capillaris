@@ -94,8 +94,14 @@ test('drafts are private and published kits require individually published compo
 test('public JSON has 32 entries/73 views and no internal or clinical fields', async () => {
   const result = await request('/storefront/catalog'); assert.equal(result.status, 200);
   assert.equal(result.body.products.length, 32); assert.equal(result.body.products.reduce((n, p) => n + p.gallery.length, 0), 73);
-  const keys = new Set(['id','name','category','presentation','description','contents','usage','cautions','reviewNote','image','width','height','gallery','kind','featured','sortOrder','components','availability','price']);
-  for (const p of result.body.products) { assert(Object.keys(p).every(k => keys.has(k))); assert.deepEqual(p.availability, { status: 'uninitialized' }); assert.deepEqual(p.price, { status: 'pending' }); }
+  const keys = new Set(['id','name','category','presentation','description','contents','usage','cautions','reviewNote','image','width','height','gallery','kind','featured','sortOrder','components','availability','price','sanitaryLegend','sanitaryRegistry','advertisingPermit','requiresWarningAck']);
+  for (const p of result.body.products) {
+    assert(Object.keys(p).every(k => keys.has(k)));
+    assert(['uninitialized', 'available', 'out_of_stock'].includes(p.availability.status));
+    assert(['pending', 'confirmed'].includes(p.price.status));
+    if (p.price.status === 'pending') assert.deepEqual(p.price, { status: 'pending' });
+    if (p.availability.status === 'uninitialized') assert.deepEqual(p.availability, { status: 'uninitialized' });
+  }
   for (const forbidden of ['inventoryProductId','sourceKey','sourceHash','sourceRows','createdBy','updatedBy','stockMovements','patientId','relatedEntityId','unitPrice','currentQuantity']) assert(!JSON.stringify(result.body).includes(`"${forbidden}"`));
   assert.equal((await request('/storefront/catalog', 'POST', {})).status, 404);
 });

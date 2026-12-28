@@ -10,20 +10,60 @@ import {
   PUBLIC_CATEGORIES,
   assertCommercialImage,
 } from "./commercial-catalog.policy";
+import { StoreInventoryService } from "../store/store-inventory.service";
+
 export const commercialInclude = {
   product: {
     include: {
+      stockBalance: true,
       kitComponents: {
-        include: { component: { include: { commercialListing: true } } },
+        include: {
+          component: {
+            include: {
+              commercialListing: true,
+              stockBalance: true,
+            },
+          },
+        },
         orderBy: { componentId: "asc" as const },
       },
     },
   },
 } as const;
+
 type Row = Prisma.CommercialProductGetPayload<{
   include: typeof commercialInclude;
 }>;
-export function publicCommercialProduct(row: Row) {
+
+function money(value: Prisma.Decimal | number | null | undefined) {
+  if (value == null) return null;
+  return Number(value);
+}
+
+export function publicPrice(row: Row) {
+  const amount = money(row.product.unitPrice);
+  if (row.priceState === "confirmed" && amount != null && amount >= 0) {
+    return {
+      status: "confirmed" as const,
+      amount,
+      currency: "MXN" as const,
+    };
+  }
+  return { status: "pending" as const };
+}
+
+export async function publicAvailability(
+  row: Row,
+  inventory: StoreInventoryService,
+  committedMap: Map<string, number>,
+) {
+  return inventory.availabilityForProduct(row.product, committedMap);
+}
+
+export function publicCommercialProduct(
+  row: Row,
+  availability: Awaited<ReturnType<StoreInventoryService["availabilityForProduct"]>>,
+) {
   const p = row.product;
   return {
     id: row.publicId,
@@ -64,15 +104,21 @@ export function publicCommercialProduct(row: Row) {
       id: c.component.commercialListing!.publicId,
       quantity: c.quantity,
     })),
-    availability: { status: "uninitialized" as const },
-    price: { status: "pending" as const },
+    availability,
+    price: publicPrice(row),
+    sanitaryLegend: row.sanitaryLegend || null,
+    sanitaryRegistry: row.sanitaryRegistry || null,
+    advertisingPermit: row.advertisingPermit || null,
+    requiresWarningAck: row.requiresWarningAck,
   };
 }
+
 @Injectable()
 export class CommercialCatalogService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: ConfigService,
+    private readonly inventory: StoreInventoryService,
   ) {}
   private origins() {
     return [
@@ -104,26 +150,73 @@ export class CommercialCatalogService {
               c.component.commercialListing?.publication === "published",
           )),
     );
+
+    const stockProductIds = new Set<string>();
+    for (const r of visible) {
+      if (r.product.kind === "kit") {
+        for (const c of r.product.kitComponents) stockProductIds.add(c.component.id);
+      } else {
+        stockProductIds.add(r.product.id);
+      }
+    }
+    const committedMap = await this.inventory.committedByProductIds([
+      ...stockProductIds,
+    ]);
+
     try {
-      const products = visible.map((r) => {
+      const products = [];
+      for (const r of visible) {
         assertCommercialImage(r.product.imageUrl || "", this.origins());
-        const p = publicCommercialProduct(r);
+        const availability = await this.inventory.availabilityForProduct(
+          r.product,
+          committedMap,
+        );
+        const p = publicCommercialProduct(r, availability);
         p.gallery.forEach((g) => assertCommercialImage(g.src, this.origins()));
-        return p;
-      });
+        products.push(p);
+      }
+      const anyConfirmed = products.some((p) => p.price.status === "confirmed");
+      const anyInitialized = products.some(
+        (p) => p.availability.status !== "uninitialized",
+      );
       return {
         schemaVersion: 1,
         categories: PUBLIC_CATEGORIES,
         products,
-        inventory: { status: "uninitialized" },
-        prices: { status: "pending" },
+        inventory: {
+          status: anyInitialized ? ("ready" as const) : ("uninitialized" as const),
+        },
+        prices: {
+          status: anyConfirmed ? ("ready" as const) : ("pending" as const),
+        },
+        settings: await this.publicSettings(),
       };
-    } catch {
+    } catch (e) {
+      if (e instanceof NotFoundException) throw e;
       throw new ServiceUnavailableException(
         "Catálogo temporalmente no disponible",
       );
     }
   }
+
+  private async publicSettings() {
+    const row = await this.prisma.storeSettings.findUnique({ where: { id: 1 } });
+    if (!row) {
+      return {
+        shippingFeeNationalMxn: 0,
+        shippingFeeLocalMxn: 0,
+        cutoffHour: 13,
+        timezone: "America/Hermosillo",
+      };
+    }
+    return {
+      shippingFeeNationalMxn: Number(row.shippingFeeNationalMxn),
+      shippingFeeLocalMxn: Number(row.shippingFeeLocalMxn),
+      cutoffHour: row.cutoffHour,
+      timezone: row.timezone,
+    };
+  }
+
   async list(page: number, pageSize: number) {
     const [data, total] = await Promise.all([
       this.prisma.commercialProduct.findMany({
