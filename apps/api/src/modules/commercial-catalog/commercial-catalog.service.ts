@@ -15,6 +15,8 @@ import { StoreInventoryService } from "../store/store-inventory.service";
 export const commercialInclude = {
   product: {
     include: {
+      // Required for standalone physical availability (inventoryState).
+      commercialListing: true,
       stockBalance: true,
       kitComponents: {
         include: {
