@@ -50,6 +50,12 @@ const NAV: NavGroup[] = [
       { href: '/dashboard/inventory', label: 'Inventario', icon: Package },
       { href: '/dashboard/deliveries', label: 'Entregas', icon: Package, roles: ['admin', 'receptionist', 'inventory_manager'] },
       {
+        href: '/dashboard/store-orders',
+        label: 'Pedidos Tienda',
+        icon: Package,
+        roles: ['admin', 'receptionist', 'inventory_manager'],
+      },
+      {
         href: '/dashboard/reports',
         label: 'Reportes',
         icon: BarChart3,

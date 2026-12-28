@@ -41,6 +41,12 @@ const emptyShop: StorefrontDetails = {
   publication: "draft",
   featured: false,
   sortOrder: 0,
+  priceState: "pending",
+  inventoryState: "uninitialized",
+  sanitaryLegend: "",
+  sanitaryRegistry: "",
+  advertisingPermit: "",
+  requiresWarningAck: false,
 };
 export function ProductMasterForm({
   defaultValues: p,
@@ -117,6 +123,12 @@ export function ProductMasterForm({
               "publication",
               "featured",
               "sortOrder",
+              "priceState",
+              "inventoryState",
+              "sanitaryLegend",
+              "sanitaryRegistry",
+              "advertisingPermit",
+              "requiresWarningAck",
             ]
               .filter((k) => (shop as any)[k] != null)
               .map((k) => [k, (shop as any)[k]]),
@@ -154,8 +166,9 @@ export function ProductMasterForm({
         {p ? "Editar producto" : "Nuevo producto"}
       </h3>
       <p className="text-sm">
-        Un solo producto para el sistema y su ficha de tienda. Las existencias
-        no se inicializan al guardar. Compras y pagos desactivados.
+        Un solo producto para el sistema y su ficha de tienda. Confirma precio
+        MXN y campos sanitarios en la sección Tienda; el inventario se
+        inicializa al registrar el primer movimiento o al marcarlo explícitamente.
       </p>
       {error && (
         <p
@@ -338,7 +351,7 @@ export function ProductMasterForm({
                   onChange={(e) => change("unit", e.target.value)}
                 />
               </Field>
-              <Field label="Precio interno (no publicado)">
+              <Field label="Precio unitario (MXN)">
                 <input
                   className={input}
                   type="number"
@@ -381,8 +394,9 @@ export function ProductMasterForm({
             Agregar ficha de tienda a este producto
           </label>
           <p className="text-sm">
-            Precios pendientes y disponibilidad sin inicializar. Para retirar
-            una ficha existente usa su estado de publicación.
+            Publica precio confirmado e inventario inicializado cuando estén
+            listos. Para retirar una ficha existente usa su estado de
+            publicación.
           </p>
           {shopEnabled && (
             <div className="grid gap-3">
@@ -407,6 +421,26 @@ export function ProductMasterForm({
                     <option value="draft">Borrador</option>
                     <option value="published">Publicado</option>
                     <option value="archived">Archivado</option>
+                  </select>
+                </Field>
+                <Field label="Estado de precio">
+                  <select
+                    className={input}
+                    value={shop.priceState || "pending"}
+                    onChange={(e) => web("priceState", e.target.value)}
+                  >
+                    <option value="pending">Pendiente</option>
+                    <option value="confirmed">Confirmado (MXN)</option>
+                  </select>
+                </Field>
+                <Field label="Estado de inventario">
+                  <select
+                    className={input}
+                    value={shop.inventoryState || "uninitialized"}
+                    onChange={(e) => web("inventoryState", e.target.value)}
+                  >
+                    <option value="uninitialized">Sin inicializar</option>
+                    <option value="initialized">Inicializado</option>
                   </select>
                 </Field>
                 <Field label="Categoría de tienda">
@@ -478,6 +512,40 @@ export function ProductMasterForm({
                   onChange={(e) => web("reviewNote", e.target.value)}
                 />
               </Field>
+              <Field label="Leyenda sanitaria">
+                <textarea
+                  className={input}
+                  maxLength={10000}
+                  value={shop.sanitaryLegend || ""}
+                  onChange={(e) => web("sanitaryLegend", e.target.value)}
+                />
+              </Field>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label="Registro sanitario">
+                  <input
+                    className={input}
+                    maxLength={120}
+                    value={shop.sanitaryRegistry || ""}
+                    onChange={(e) => web("sanitaryRegistry", e.target.value)}
+                  />
+                </Field>
+                <Field label="Aviso / permiso de publicidad">
+                  <input
+                    className={input}
+                    maxLength={120}
+                    value={shop.advertisingPermit || ""}
+                    onChange={(e) => web("advertisingPermit", e.target.value)}
+                  />
+                </Field>
+              </div>
+              <label className="flex gap-2">
+                <input
+                  type="checkbox"
+                  checked={!!shop.requiresWarningAck}
+                  onChange={(e) => web("requiresWarningAck", e.target.checked)}
+                />
+                Requiere casilla de aceptación de advertencia en checkout
+              </label>
               <Field label="Imagen principal">
                 <input
                   className={input}

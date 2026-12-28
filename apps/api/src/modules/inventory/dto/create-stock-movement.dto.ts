@@ -23,11 +23,20 @@ export class CreateStockMovementDto {
 
   @ApiProperty({
     example: 'compra',
-    description: 'compra | prescripcion | procedimiento | ajuste_manual | merma | devolucion',
+    description:
+      'compra | prescripcion | procedimiento | ajuste_manual | merma | devolucion | venta_tienda. Para corregir existencias usa entrada/salida con razón ajuste_manual (no existe tipo "ajuste").',
   })
   @IsString()
   @IsNotEmpty()
-  @IsIn(['compra', 'prescripcion', 'procedimiento', 'ajuste_manual', 'merma', 'devolucion'])
+  @IsIn([
+    'compra',
+    'prescripcion',
+    'procedimiento',
+    'ajuste_manual',
+    'merma',
+    'devolucion',
+    'venta_tienda',
+  ])
   reason: string;
 
   @ApiProperty({ example: 10 })

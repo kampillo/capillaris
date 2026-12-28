@@ -19,8 +19,8 @@ import {
 interface StockMovementFormProps {
   productId: string;
   productName?: string;
-  /** Restrict to one direction (for "+ Stock" button = "entrada"). */
-  defaultMovementType?: 'entrada' | 'salida' | 'ajuste';
+  /** Restrict to one direction (for "+ Stock" button = "entrada"). Adjustments use entrada/salida + razón ajuste_manual. */
+  defaultMovementType?: 'entrada' | 'salida';
   lockMovementType?: boolean;
   onDone?: () => void;
   onCancel?: () => void;
@@ -65,7 +65,7 @@ export function StockMovementForm({
     movementType === 'salida' ? EXIT_REASONS : ENTRY_REASONS;
 
   const handleTypeChange = (v: string) => {
-    setMovementType(v as 'entrada' | 'salida' | 'ajuste');
+    setMovementType(v as 'entrada' | 'salida');
     setReason(v === 'salida' ? 'prescripcion' : 'compra');
   };
 
