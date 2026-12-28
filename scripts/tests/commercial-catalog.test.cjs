@@ -8,12 +8,15 @@ const { validateSync } = require('class-validator');
 const { Reflector } = require('@nestjs/core');
 const { RolesGuard } = require('../../apps/api/src/common/guards/roles.guard');
 const { CommercialCatalogAdminGuard, CommercialCatalogController, StorefrontCatalogController } = require('../../apps/api/src/modules/commercial-catalog/commercial-catalog.controller');
+const { commercialInclude } = require('../../apps/api/src/modules/commercial-catalog/commercial-catalog.service');
 const { SaveCommercialProductDto } = require('../../apps/api/src/modules/commercial-catalog/dto/save-commercial-product.dto');
 const { validateCommercialContent } = require('../../apps/api/src/modules/commercial-catalog/commercial-catalog.policy');
+const { StoreInventoryService } = require('../../apps/api/src/modules/store/store-inventory.service');
 const { planImport, validateSeed, importTarget } = require('../catalog/import-catalog');
 const seed = require('../catalog/storefront-v1.json');
 const dto = () => { const { sourceRows, ...value } = structuredClone(seed.products[0]); return value; };
 const context = (controller, method, user) => ({ getHandler: () => controller.prototype[method], getClass: () => controller, switchToHttp: () => ({ getRequest: () => ({ user }) }) });
+const inventory = new StoreInventoryService({});
 
 test('frozen source has 32 identities, 73 views and 16 structured kits', () => {
   validateSeed(seed);
@@ -60,4 +63,152 @@ test('plan is idempotent, preserves edits and blocks ambiguous commercial matche
 test('database target defaults to isolated loopback and never reads dotenv', () => {
   assert(importTarget('postgresql://qa@127.0.0.1:55439/capillaris_catalog_test_local', false).local);
   for (const url of ['postgresql://qa@127.0.0.1/production', 'postgresql://qa@db.example.invalid/production']) assert.throws(() => importTarget(url, false));
+});
+
+test('commercialInclude loads commercialListing for standalone products and kit components', () => {
+  assert.equal(commercialInclude.product.include.commercialListing, true);
+  assert.equal(commercialInclude.product.include.stockBalance, true);
+  assert.equal(
+    commercialInclude.product.include.kitComponents.include.component.include.commercialListing,
+    true,
+  );
+  assert.equal(
+    commercialInclude.product.include.kitComponents.include.component.include.stockBalance,
+    true,
+  );
+});
+
+test('standalone physical availability: initialized with stock, zero stock, and uninitialized', async () => {
+  const committed = new Map([['prod-1', 2]]);
+
+  assert.deepEqual(
+    await inventory.availabilityForProduct(
+      {
+        id: 'prod-1',
+        kind: 'product',
+        commercialListing: { inventoryState: 'initialized' },
+        stockBalance: { currentQuantity: 12 },
+      },
+      committed,
+    ),
+    { status: 'available', quantity: 10 },
+  );
+
+  assert.deepEqual(
+    await inventory.availabilityForProduct(
+      {
+        id: 'prod-1',
+        kind: 'product',
+        commercialListing: { inventoryState: 'initialized' },
+        stockBalance: { currentQuantity: 2 },
+      },
+      committed,
+    ),
+    { status: 'out_of_stock', quantity: 0 },
+  );
+
+  assert.deepEqual(
+    await inventory.availabilityForProduct(
+      {
+        id: 'prod-1',
+        kind: 'product',
+        commercialListing: { inventoryState: 'uninitialized' },
+        stockBalance: { currentQuantity: 12 },
+      },
+      committed,
+    ),
+    { status: 'uninitialized' },
+  );
+
+  // Regression: missing commercialListing on the loaded product (pre-fix include bug)
+  // must not be treated as available even when stockBalance is present.
+  assert.deepEqual(
+    await inventory.availabilityForProduct(
+      {
+        id: 'prod-1',
+        kind: 'product',
+        stockBalance: { currentQuantity: 12 },
+      },
+      committed,
+    ),
+    { status: 'uninitialized' },
+  );
+});
+
+test('kit availability floors on initialized components and respects commitments', async () => {
+  const committed = new Map([
+    ['comp-a', 1],
+    ['comp-b', 0],
+  ]);
+
+  assert.deepEqual(
+    await inventory.availabilityForProduct(
+      {
+        id: 'kit-1',
+        kind: 'kit',
+        kitComponents: [
+          {
+            quantity: 2,
+            component: {
+              id: 'comp-a',
+              commercialListing: { inventoryState: 'initialized' },
+              stockBalance: { currentQuantity: 21 },
+            },
+          },
+          {
+            quantity: 1,
+            component: {
+              id: 'comp-b',
+              commercialListing: { inventoryState: 'initialized' },
+              stockBalance: { currentQuantity: 10 },
+            },
+          },
+        ],
+      },
+      committed,
+    ),
+    { status: 'available', quantity: 10 },
+  );
+
+  assert.deepEqual(
+    await inventory.availabilityForProduct(
+      {
+        id: 'kit-1',
+        kind: 'kit',
+        kitComponents: [
+          {
+            quantity: 1,
+            component: {
+              id: 'comp-a',
+              commercialListing: { inventoryState: 'initialized' },
+              stockBalance: { currentQuantity: 1 },
+            },
+          },
+        ],
+      },
+      committed,
+    ),
+    { status: 'out_of_stock', quantity: 0 },
+  );
+
+  assert.deepEqual(
+    await inventory.availabilityForProduct(
+      {
+        id: 'kit-1',
+        kind: 'kit',
+        kitComponents: [
+          {
+            quantity: 1,
+            component: {
+              id: 'comp-a',
+              commercialListing: { inventoryState: 'uninitialized' },
+              stockBalance: { currentQuantity: 50 },
+            },
+          },
+        ],
+      },
+      committed,
+    ),
+    { status: 'uninitialized' },
+  );
 });
