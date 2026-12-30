@@ -57,17 +57,17 @@ export class CommercialCatalogController {
     return this.catalog.detail(publicId);
   }
   @Post() create(
-    @Body() dto: SaveCommercialProductDto,
-    @CurrentUser("id") userId: string,
+    @Body() _dto: SaveCommercialProductDto,
+    @CurrentUser("id") _userId: string,
   ) {
     throw new GoneException(
       "Crea y edita el producto desde Productos y su sección Tienda",
     );
   }
   @Put(":publicId") update(
-    @Param("publicId") publicId: string,
-    @Body() dto: SaveCommercialProductDto,
-    @CurrentUser("id") userId: string,
+    @Param("publicId") _publicId: string,
+    @Body() _dto: SaveCommercialProductDto,
+    @CurrentUser("id") _userId: string,
   ) {
     throw new GoneException(
       "Edita el producto desde Productos y su sección Tienda",

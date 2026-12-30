@@ -175,6 +175,7 @@ model Patient {
   treatments            Treatment[]
   mergedInto            Patient?              @relation("PatientMerge", fields: [mergedIntoId], references: [id])
   mergedFrom            Patient[]             @relation("PatientMerge")
+  storeCustomers        StoreCustomer[]
 
   @@index([email])
   @@index([celularNormalized])
@@ -810,6 +811,8 @@ model Product {
   kitComponents ProductKitComponent[] @relation("ProductKit")
   usedInKits ProductKitComponent[] @relation("ProductComponent")
   deliveryLines   DeliveryLine[]
+  storeOrderLines StoreOrderLine[]
+  stockCommitments StockCommitment[]
 
   @@index([categoryId])
   @@index([isActive])
@@ -1064,12 +1067,18 @@ model CommercialProduct {
   publication      String   @default("draft") @db.VarChar(20)
   inventoryState   String   @default("uninitialized") @map("inventory_state") @db.VarChar(30)
   priceState       String   @default("pending") @map("price_state") @db.VarChar(20)
+  sanitaryLegend   String?  @map("sanitary_legend") @db.Text
+  sanitaryRegistry String?  @map("sanitary_registry") @db.VarChar(120)
+  advertisingPermit String? @map("advertising_permit") @db.VarChar(120)
+  requiresWarningAck Boolean @default(false) @map("requires_warning_ack")
   featured         Boolean  @default(false)
   sortOrder        Int      @default(0) @map("sort_order")
   version          Int      @default(1)
   sourceKey        String?  @unique @map("source_key") @db.VarChar(160)
   sourceHash       String?  @map("source_hash") @db.VarChar(64)
   sourceRows       Int[]    @map("source_rows")
+  stripeProductId  String?  @map("stripe_product_id") @db.VarChar(255)
+  stripePriceId    String?  @map("stripe_price_id") @db.VarChar(255)
   createdBy        String?  @map("created_by") @db.Uuid
   updatedBy        String?  @map("updated_by") @db.Uuid
   createdAt        DateTime @default(now()) @map("created_at")
@@ -1089,4 +1098,169 @@ model ProductKitComponent {
   @@id([kitId, componentId])
   @@index([componentId])
   @@map("product_kit_components")
+}
+
+// ============================================================
+// ONLINE STORE (clientes / pedidos / inventario comprometido)
+// ============================================================
+
+model StoreSettings {
+  id                     Int      @id @default(1)
+  shippingFeeNationalMxn Decimal? @map("shipping_fee_national_mxn") @db.Decimal(10, 2)
+  shippingFeeLocalMxn    Decimal? @map("shipping_fee_local_mxn") @db.Decimal(10, 2)
+  cutoffHour             Int      @default(13) @map("cutoff_hour")
+  timezone               String   @default("America/Hermosillo") @db.VarChar(64)
+  billingEmail           String?  @map("billing_email") @db.VarChar(255)
+  returnsContact         String?  @map("returns_contact") @db.VarChar(255)
+  privacyPolicyUrl       String?  @map("privacy_policy_url") @db.VarChar(500)
+  holidays               Json?
+  updatedAt              DateTime @updatedAt @map("updated_at")
+  updatedBy              String?  @map("updated_by") @db.Uuid
+
+  @@map("store_settings")
+}
+
+model StoreCustomer {
+  id               String   @id @default(uuid()) @db.Uuid
+  nombre           String   @db.VarChar(100)
+  apellido         String?  @db.VarChar(100)
+  email            String   @db.VarChar(255)
+  emailNormalized  String   @map("email_normalized") @db.VarChar(255)
+  phone            String   @db.VarChar(30)
+  phoneNormalized  String   @map("phone_normalized") @db.VarChar(20)
+  addressLine1     String?  @map("address_line1") @db.VarChar(255)
+  addressLine2     String?  @map("address_line2") @db.VarChar(255)
+  city             String?  @db.VarChar(100)
+  state            String?  @db.VarChar(100)
+  postalCode       String?  @map("postal_code") @db.VarChar(20)
+  country          String   @default("Mexico") @db.VarChar(100)
+  patientId        String?  @map("patient_id") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+  createdBy        String?  @map("created_by") @db.Uuid
+  updatedBy        String?  @map("updated_by") @db.Uuid
+
+  patient Patient?     @relation(fields: [patientId], references: [id], onDelete: SetNull)
+  orders  StoreOrder[]
+
+  @@unique([emailNormalized])
+  @@index([phoneNormalized])
+  @@index([patientId])
+  @@map("store_customers")
+}
+
+model StoreOrder {
+  id                     String    @id @default(uuid()) @db.Uuid
+  origin                 String    @default("tienda_en_linea") @db.VarChar(40)
+  status                 String    @db.VarChar(30)
+  storeCustomerId        String    @map("store_customer_id") @db.Uuid
+  orderNumber            String?   @unique @map("order_number") @db.VarChar(40)
+  idempotencyKey         String    @unique @map("idempotency_key") @db.VarChar(100)
+  stripeSessionId        String?   @unique @map("stripe_session_id") @db.VarChar(255)
+  stripePaymentIntentId  String?   @unique @map("stripe_payment_intent_id") @db.VarChar(255)
+  stripeRefundId         String?   @map("stripe_refund_id") @db.VarChar(255)
+  shippingType           String    @map("shipping_type") @db.VarChar(20)
+  shippingFee            Decimal   @default(0) @map("shipping_fee") @db.Decimal(10, 2)
+  subtotal               Decimal   @default(0) @db.Decimal(10, 2)
+  total                  Decimal   @default(0) @db.Decimal(10, 2)
+  currency               String    @default("MXN") @db.VarChar(3)
+  trackingNumber         String?   @map("tracking_number") @db.VarChar(120)
+  invoiceRequested       Boolean   @default(false) @map("invoice_requested")
+  warningsAcceptedAt     DateTime? @map("warnings_accepted_at")
+  dispatchDate           DateTime? @map("dispatch_date") @db.Date
+  paidAt                 DateTime? @map("paid_at")
+  shippedAt              DateTime? @map("shipped_at")
+  deliveredAt            DateTime? @map("delivered_at")
+  refundedAt             DateTime? @map("refunded_at")
+  notes                  String?   @db.Text
+  createdAt              DateTime  @default(now()) @map("created_at")
+  updatedAt              DateTime  @updatedAt @map("updated_at")
+  createdBy              String?   @map("created_by") @db.Uuid
+  updatedBy              String?   @map("updated_by") @db.Uuid
+
+  customer     StoreCustomer      @relation(fields: [storeCustomerId], references: [id], onDelete: Restrict)
+  lines        StoreOrderLine[]
+  commitments  StockCommitment[]
+
+  @@index([status])
+  @@index([storeCustomerId])
+  @@index([createdAt])
+  @@map("store_orders")
+}
+
+/// Pre-payment cart snapshot. Failed/abandoned checkouts never create StoreOrder or commit stock.
+model StoreCheckoutDraft {
+  id                    String    @id @default(uuid()) @db.Uuid
+  stripeSessionId       String    @unique @map("stripe_session_id") @db.VarChar(255)
+  status                String    @db.VarChar(30)
+  customerSnapshot      Json      @map("customer_snapshot")
+  shippingSnapshot      Json      @map("shipping_snapshot")
+  itemsSnapshot         Json      @map("items_snapshot")
+  subtotalMxn           Decimal   @map("subtotal_mxn") @db.Decimal(10, 2)
+  shippingMxn           Decimal   @map("shipping_mxn") @db.Decimal(10, 2)
+  totalMxn              Decimal   @map("total_mxn") @db.Decimal(10, 2)
+  currency              String    @default("MXN") @db.VarChar(3)
+  estimatedShipDate     DateTime  @map("estimated_ship_date") @db.Date
+  requiresInvoice       Boolean   @default(false) @map("requires_invoice")
+  warningsAcceptedAt    DateTime? @map("warnings_accepted_at")
+  stripePaymentIntentId String?   @map("stripe_payment_intent_id") @db.VarChar(255)
+  storeOrderId          String?   @map("store_order_id") @db.Uuid
+  errorMessage          String?   @map("error_message") @db.Text
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@map("store_checkout_drafts")
+}
+
+/// Strict Stripe webhook idempotency + error audit trail.
+model StripeWebhookEvent {
+  id             String    @id @default(uuid()) @db.Uuid
+  stripeEventId  String    @unique @map("stripe_event_id") @db.VarChar(255)
+  eventType      String    @map("event_type") @db.VarChar(120)
+  status         String    @db.VarChar(30)
+  processedAt    DateTime? @map("processed_at")
+  errorMessage   String?   @map("error_message") @db.Text
+  payloadSummary String?   @map("payload_summary") @db.Text
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  @@index([eventType])
+  @@map("stripe_webhook_events")
+}
+
+model StoreOrderLine {
+  id           String  @id @default(uuid()) @db.Uuid
+  storeOrderId String  @map("store_order_id") @db.Uuid
+  productId    String  @map("product_id") @db.Uuid
+  publicId     String? @map("public_id") @db.VarChar(80)
+  productName  String  @map("product_name") @db.VarChar(255)
+  presentation String? @db.VarChar(255)
+  quantity     Int
+  unitPrice    Decimal @map("unit_price") @db.Decimal(10, 2)
+  lineTotal    Decimal @map("line_total") @db.Decimal(10, 2)
+
+  order   StoreOrder @relation(fields: [storeOrderId], references: [id], onDelete: Cascade)
+  product Product    @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([storeOrderId])
+  @@index([productId])
+  @@map("store_order_lines")
+}
+
+model StockCommitment {
+  id           String    @id @default(uuid()) @db.Uuid
+  productId    String    @map("product_id") @db.Uuid
+  storeOrderId String    @map("store_order_id") @db.Uuid
+  quantity     Int
+  status       String    @default("active") @db.VarChar(20)
+  createdAt    DateTime  @default(now()) @map("created_at")
+  releasedAt   DateTime? @map("released_at")
+  fulfilledAt  DateTime? @map("fulfilled_at")
+
+  product Product    @relation(fields: [productId], references: [id], onDelete: Restrict)
+  order   StoreOrder @relation(fields: [storeOrderId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@index([storeOrderId])
+  @@map("stock_commitments")
 }

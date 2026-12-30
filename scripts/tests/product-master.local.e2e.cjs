@@ -478,6 +478,16 @@ test("unpublished or inactive components hide dependent kits and public data con
   assert(
     data.products.every(
       (x) =>
+        ["pending", "confirmed"].includes(x.price.status) &&
+        ["uninitialized", "available", "out_of_stock"].includes(
+          x.availability.status,
+        ),
+    ),
+  );
+  // Fresh fixture remains pending/uninitialized until prices/stock are confirmed.
+  assert(
+    data.products.every(
+      (x) =>
         x.price.status === "pending" &&
         x.availability.status === "uninitialized",
     ),
