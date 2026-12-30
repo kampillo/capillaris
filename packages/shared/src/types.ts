@@ -332,10 +332,28 @@ export interface StoreCustomer {
   email: string;
   phone: string;
   patientId?: string | null;
+  addressLine1?: string | null;
+  addressLine2?: string | null;
   city?: string | null;
   state?: string | null;
   postalCode?: string | null;
   country: string;
+}
+
+/** Shipping address for admin order views (customer + checkout snapshot). */
+export interface StoreShippingAddress {
+  nombre?: string | null;
+  apellido?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  addressLine1?: string | null;
+  addressLine2?: string | null;
+  neighborhood?: string | null;
+  city?: string | null;
+  state?: string | null;
+  postalCode?: string | null;
+  country?: string | null;
+  references?: string | null;
 }
 
 export interface StoreOrderLine {
@@ -371,7 +389,9 @@ export interface StoreOrder {
   shippedAt?: string | null;
   deliveredAt?: string | null;
   refundedAt?: string | null;
+  notes?: string | null;
   customer?: StoreCustomer;
+  shippingAddress?: StoreShippingAddress;
   lines?: StoreOrderLine[];
   createdAt: string;
   updatedAt: string;

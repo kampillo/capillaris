@@ -10,14 +10,16 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  IsUrl,
   IsUUID,
+  Matches,
   Max,
   MaxLength,
   Min,
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 
 export class UpdateStoreSettingsDto {
   @ApiPropertyOptional({
@@ -63,9 +65,10 @@ export class UpdateStoreSettingsDto {
   @MaxLength(255)
   returnsContact?: string | null;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ example: 'https://www.capillaris.com.mx/aviso-de-privacidad' })
   @IsOptional()
-  @IsString()
+  @ValidateIf((_, v) => v != null && v !== '')
+  @IsUrl({ protocols: ['https'], require_protocol: true })
   @MaxLength(500)
   privacyPolicyUrl?: string | null;
 
@@ -73,6 +76,10 @@ export class UpdateStoreSettingsDto {
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, {
+    each: true,
+    message: 'Cada festivo debe ser una fecha YYYY-MM-DD',
+  })
   holidays?: string[];
 }
 
@@ -187,10 +194,14 @@ export class CreateStoreOrderDto {
 }
 
 export class ShipStoreOrderDto {
+  @ApiPropertyOptional({
+    description:
+      'Guía de rastreo. Obligatoria para envío nacional; opcional para entrega local.',
+  })
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   @MaxLength(120)
-  trackingNumber: string;
+  trackingNumber?: string;
 }
 
 export class RefundStoreOrderDto {

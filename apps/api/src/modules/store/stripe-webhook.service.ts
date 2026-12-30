@@ -4,6 +4,8 @@ import {
   Logger,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+// CJS interop: Stripe's default export is not a constructable ESM import under Nest CommonJS.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 import Stripe = require('stripe');
 import { PrismaService } from '../../prisma/prisma.service';
 import { StoreInventoryService } from './store-inventory.service';
@@ -329,6 +331,7 @@ export class StripeWebhookService {
             storeOrderId: orderId,
             sessionId: session.id,
           },
+          idempotencyKey: `refund_${orderId}_oos_full`,
         });
         refundId = refund.id;
       } catch (refundErr: any) {

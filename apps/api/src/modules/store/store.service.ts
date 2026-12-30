@@ -185,8 +185,9 @@ export class StoreService {
       }),
       this.prisma.storeOrder.count({ where }),
     ]);
+    const snapshots = await this.loadShippingSnapshots(data.map((o) => o.id));
     return {
-      data: data.map((o) => this.serializeOrder(o)),
+      data: data.map((o) => this.serializeOrder(o, snapshots.get(o.id))),
       meta: {
         total,
         page,
@@ -206,7 +207,8 @@ export class StoreService {
       },
     });
     if (!order) throw new NotFoundException('Pedido no encontrado');
-    return this.serializeOrder(order);
+    const snapshots = await this.loadShippingSnapshots([id]);
+    return this.serializeOrder(order, snapshots.get(id));
   }
 
   /**
@@ -356,12 +358,18 @@ export class StoreService {
             'Solo se puede confirmar empaque en pedidos por surtir',
           );
         }
+        const trackingNumber = dto.trackingNumber?.trim() || '';
+        if (order.shippingType !== 'local' && !trackingNumber) {
+          throw new BadRequestException(
+            'Guía de rastreo obligatoria para envíos nacionales',
+          );
+        }
         await this.inventory.fulfillCommitments(tx, id, userId);
         const updated = await tx.storeOrder.update({
           where: { id },
           data: {
             status: 'enviado',
-            trackingNumber: dto.trackingNumber.trim(),
+            trackingNumber: trackingNumber || null,
             shippedAt: new Date(),
             updatedBy: userId,
           },
@@ -418,16 +426,21 @@ export class StoreService {
     let stripeRefundId = order.stripeRefundId;
     if (order.stripePaymentIntentId && this.stripe.isConfigured()) {
       try {
+        const amountCents =
+          amountMxn != null && Number.isFinite(amountMxn)
+            ? Math.round(amountMxn * 100)
+            : undefined;
+        const kind = restockSealed ? 'sealed' : 'release';
+        const amountKey =
+          amountCents != null ? String(amountCents) : 'full';
         const refund = await this.stripe.createRefund({
           paymentIntentId: order.stripePaymentIntentId,
-          amountCents:
-            amountMxn != null && Number.isFinite(amountMxn)
-              ? Math.round(amountMxn * 100)
-              : undefined,
+          amountCents,
           metadata: {
             storeOrderId: order.id,
             restockSealed: restockSealed ? 'true' : 'false',
           },
+          idempotencyKey: `refund_${order.id}_${kind}_${amountKey}`,
         });
         stripeRefundId = refund.id;
       } catch (err: any) {
@@ -438,6 +451,10 @@ export class StoreService {
           `No se pudo emitir el reembolso en Stripe: ${err?.message || 'error'}`,
         );
       }
+    } else if (order.stripePaymentIntentId && !this.stripe.isConfigured()) {
+      throw new BadRequestException(
+        'No se puede reembolsar: el pedido tiene pago en Stripe pero STRIPE_SECRET_KEY no está configurada. Configure Stripe antes de marcar el reembolso.',
+      );
     } else if (!order.stripePaymentIntentId) {
       this.logger.warn(
         `Order ${id} refunded without Stripe payment intent (manual/admin path)`,
@@ -533,12 +550,64 @@ export class StoreService {
     });
   }
 
-  private serializeOrder(order: any) {
+  private async loadShippingSnapshots(
+    orderIds: string[],
+  ): Promise<Map<string, Record<string, any>>> {
+    const map = new Map<string, Record<string, any>>();
+    if (!orderIds.length) return map;
+    const drafts = await this.prisma.storeCheckoutDraft.findMany({
+      where: { storeOrderId: { in: orderIds } },
+      select: { storeOrderId: true, shippingSnapshot: true },
+    });
+    for (const draft of drafts) {
+      if (!draft.storeOrderId) continue;
+      const snap =
+        draft.shippingSnapshot &&
+        typeof draft.shippingSnapshot === 'object' &&
+        !Array.isArray(draft.shippingSnapshot)
+          ? (draft.shippingSnapshot as Record<string, any>)
+          : null;
+      if (snap) map.set(draft.storeOrderId, snap);
+    }
+    return map;
+  }
+
+  private buildShippingAddress(
+    order: any,
+    shippingSnapshot?: Record<string, any> | null,
+  ) {
+    const customer = order.customer || {};
+    const snap = shippingSnapshot || {};
+    const references =
+      typeof snap.notes === 'string' && snap.notes.trim()
+        ? snap.notes.trim()
+        : null;
+    return {
+      nombre: customer.nombre ?? null,
+      apellido: customer.apellido ?? null,
+      phone: customer.phone ?? null,
+      email: customer.email ?? null,
+      addressLine1: snap.addressLine1 ?? customer.addressLine1 ?? null,
+      addressLine2: snap.addressLine2 ?? customer.addressLine2 ?? null,
+      neighborhood: snap.neighborhood ?? null,
+      city: snap.city ?? customer.city ?? null,
+      state: snap.state ?? customer.state ?? null,
+      postalCode: snap.postalCode ?? customer.postalCode ?? null,
+      country: customer.country ?? 'Mexico',
+      references,
+    };
+  }
+
+  private serializeOrder(
+    order: any,
+    shippingSnapshot?: Record<string, any> | null,
+  ) {
     return {
       ...order,
       shippingFee: Number(order.shippingFee),
       subtotal: Number(order.subtotal),
       total: Number(order.total),
+      shippingAddress: this.buildShippingAddress(order, shippingSnapshot),
       lines: order.lines?.map((l: any) => ({
         ...l,
         unitPrice: Number(l.unitPrice),
