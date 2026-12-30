@@ -506,8 +506,10 @@ test('stock race triggers auto-refund and reembolsado order', async () => {
         },
       },
     }),
-    createRefund: async () => {
+    createRefund: async (params) => {
       refundCalls++;
+      assert.ok(params.idempotencyKey);
+      assert.match(params.idempotencyKey, /^refund_.*_oos_full$/);
       return { id: 're_1' };
     },
   };
@@ -593,11 +595,227 @@ test('refund restockSealed flag maps to inventory sealedReturn', async () => {
       sealedSeen = opts.sealedReturn;
     },
   };
+  let refundIdempotency = null;
   const stripe = {
     isConfigured: () => true,
-    createRefund: async () => ({ id: 're_admin' }),
+    createRefund: async (params) => {
+      refundIdempotency = params.idempotencyKey;
+      return { id: 're_admin' };
+    },
   };
   const service = new StoreService(prisma, inventory, stripe);
   await service.refundOrder('o1', { restockSealed: true, notes: 'sellado' }, 'u1');
   assert.equal(sealedSeen, true);
+  assert.equal(refundIdempotency, 'refund_o1_sealed_full');
+});
+
+test('ShipStoreOrderDto allows empty tracking (validated in service by shipping type)', () => {
+  const {
+    ShipStoreOrderDto,
+  } = require('../../apps/api/src/modules/store/dto/store.dto');
+  const empty = plainToInstance(ShipStoreOrderDto, {});
+  assert.equal(validateSync(empty).length, 0);
+  const withTracking = plainToInstance(ShipStoreOrderDto, {
+    trackingNumber: 'GUIDE-123',
+  });
+  assert.equal(validateSync(withTracking).length, 0);
+});
+
+test('shipOrder requires tracking for national but not local', async () => {
+  const { StoreService } = require('../../apps/api/src/modules/store/store.service');
+  const { BadRequestException } = require('@nestjs/common');
+
+  function makePrisma(shippingType) {
+    return {
+      storeCheckoutDraft: { findMany: async () => [] },
+      $transaction: async (fn) =>
+        fn({
+          $queryRaw: async () => [],
+          storeOrder: {
+            findUnique: async () => ({
+              id: 'o1',
+              status: 'por_surtir',
+              shippingType,
+            }),
+            update: async ({ data }) => ({
+              id: 'o1',
+              customer: null,
+              lines: [],
+              shippingFee: 0,
+              subtotal: 100,
+              total: 100,
+              shippingType,
+              ...data,
+            }),
+          },
+        }),
+    };
+  }
+  const inventory = { fulfillCommitments: async () => {} };
+  const stripe = { isConfigured: () => false };
+
+  const national = new StoreService(makePrisma('national'), inventory, stripe);
+  await assert.rejects(
+    () => national.shipOrder('o1', {}, 'u1'),
+    (err) => err instanceof BadRequestException,
+  );
+
+  const local = new StoreService(makePrisma('local'), inventory, stripe);
+  const shipped = await local.shipOrder('o1', {}, 'u1');
+  assert.equal(shipped.status, 'enviado');
+  assert.equal(shipped.trackingNumber, null);
+});
+
+test('refundOrder fails when payment intent exists but Stripe is not configured', async () => {
+  const { StoreService } = require('../../apps/api/src/modules/store/store.service');
+  const { BadRequestException } = require('@nestjs/common');
+
+  const prisma = {
+    storeOrder: {
+      findUnique: async () => ({
+        id: 'o1',
+        status: 'por_surtir',
+        stripePaymentIntentId: 'pi_missing_stripe',
+        stripeRefundId: null,
+        total: 200,
+        notes: null,
+      }),
+    },
+    $transaction: async () => {
+      throw new Error('should not mark refunded locally');
+    },
+  };
+  const inventory = { releaseCommitments: async () => {} };
+  const stripe = { isConfigured: () => false };
+  const service = new StoreService(prisma, inventory, stripe);
+
+  await assert.rejects(
+    () => service.refundOrder('o1', { restockSealed: false }, 'u1'),
+    (err) =>
+      err instanceof BadRequestException &&
+      /STRIPE_SECRET_KEY/i.test(err.message),
+  );
+});
+
+test('listOrders exposes shippingAddress from customer + checkout draft', async () => {
+  const { StoreService } = require('../../apps/api/src/modules/store/store.service');
+
+  const prisma = {
+    storeOrder: {
+      findMany: async () => [
+        {
+          id: 'o1',
+          shippingFee: 80,
+          subtotal: 420,
+          total: 500,
+          notes: 'timbre rojo',
+          customer: {
+            nombre: 'Ana',
+            apellido: 'Pérez',
+            email: 'ana@example.com',
+            phone: '6621234567',
+            addressLine1: 'Calle Vieja',
+            addressLine2: null,
+            city: 'Hermosillo',
+            state: 'Sonora',
+            postalCode: '83000',
+            country: 'Mexico',
+          },
+          lines: [],
+        },
+      ],
+      count: async () => 1,
+    },
+    storeCheckoutDraft: {
+      findMany: async () => [
+        {
+          storeOrderId: 'o1',
+          shippingSnapshot: {
+            addressLine1: 'Calle Nueva 10',
+            addressLine2: 'Int 2',
+            neighborhood: 'Centro',
+            city: 'Hermosillo',
+            state: 'Sonora',
+            postalCode: '83000',
+            notes: 'dejar con el portero',
+          },
+        },
+      ],
+    },
+  };
+  const service = new StoreService(prisma, {}, { isConfigured: () => false });
+  const result = await service.listOrders(1, 20);
+  assert.equal(result.data.length, 1);
+  assert.deepEqual(result.data[0].shippingAddress, {
+    nombre: 'Ana',
+    apellido: 'Pérez',
+    phone: '6621234567',
+    email: 'ana@example.com',
+    addressLine1: 'Calle Nueva 10',
+    addressLine2: 'Int 2',
+    neighborhood: 'Centro',
+    city: 'Hermosillo',
+    state: 'Sonora',
+    postalCode: '83000',
+    country: 'Mexico',
+    references: 'dejar con el portero',
+  });
+});
+
+test('UpdateStoreSettingsDto validates holidays YYYY-MM-DD and https privacy URL', () => {
+  const {
+    UpdateStoreSettingsDto,
+  } = require('../../apps/api/src/modules/store/dto/store.dto');
+
+  const bad = plainToInstance(UpdateStoreSettingsDto, {
+    holidays: ['25/12/2026', '2026-13-40'],
+    privacyPolicyUrl: 'http://insecure.example/privacy',
+  });
+  const badErrors = validateSync(bad, { whitelist: true });
+  assert.ok(badErrors.some((e) => e.property === 'holidays'));
+  assert.ok(badErrors.some((e) => e.property === 'privacyPolicyUrl'));
+
+  const good = plainToInstance(UpdateStoreSettingsDto, {
+    holidays: ['2026-12-25', '2027-01-01'],
+    privacyPolicyUrl: 'https://www.capillaris.com.mx/aviso',
+  });
+  assert.equal(validateSync(good, { whitelist: true }).length, 0);
+
+  const clearUrl = plainToInstance(UpdateStoreSettingsDto, {
+    privacyPolicyUrl: null,
+    holidays: [],
+  });
+  assert.equal(validateSync(clearUrl, { whitelist: true }).length, 0);
+});
+
+test('StripeService.createRefund forwards idempotency key', async () => {
+  const { StripeService } = require('../../apps/api/src/modules/store/stripe.service');
+
+  let seenRequestOptions = null;
+  const config = {
+    get: (key) =>
+      key === 'STRIPE_SECRET_KEY' ? 'sk_test_dummy_refund_idem_0001' : undefined,
+  };
+  const service = new StripeService(config);
+  const client = service.getStripe();
+  const original = client.refunds.create.bind(client.refunds);
+  client.refunds.create = async (params, options) => {
+    seenRequestOptions = options;
+    return { id: 're_test', ...params };
+  };
+
+  try {
+    await service.createRefund({
+      paymentIntentId: 'pi_1',
+      amountCents: 15000,
+      idempotencyKey: 'refund_o1_release_15000',
+      metadata: { storeOrderId: 'o1' },
+    });
+  } finally {
+    client.refunds.create = original;
+  }
+
+  assert.deepEqual(seenRequestOptions, {
+    idempotencyKey: 'refund_o1_release_15000',
+  });
 });

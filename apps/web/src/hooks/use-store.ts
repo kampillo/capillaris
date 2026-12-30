@@ -31,8 +31,27 @@ export interface StoreCustomer {
   email: string;
   phone: string;
   patientId?: string | null;
+  addressLine1?: string | null;
+  addressLine2?: string | null;
   city?: string | null;
   state?: string | null;
+  postalCode?: string | null;
+  country?: string | null;
+}
+
+export interface StoreShippingAddress {
+  nombre?: string | null;
+  apellido?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  addressLine1?: string | null;
+  addressLine2?: string | null;
+  neighborhood?: string | null;
+  city?: string | null;
+  state?: string | null;
+  postalCode?: string | null;
+  country?: string | null;
+  references?: string | null;
 }
 
 export interface StoreOrder {
@@ -55,6 +74,7 @@ export interface StoreOrder {
   refundedAt?: string | null;
   notes?: string | null;
   customer?: StoreCustomer;
+  shippingAddress?: StoreShippingAddress;
   lines?: StoreOrderLine[];
   createdAt: string;
   updatedAt: string;
@@ -95,8 +115,16 @@ export function useStoreOrders(page = 1, pageSize = 20, status?: string) {
 export function useShipStoreOrder() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, trackingNumber }: { id: string; trackingNumber: string }) =>
-      api.post<StoreOrder>(`/store/orders/${id}/ship`, { trackingNumber }),
+    mutationFn: ({
+      id,
+      trackingNumber,
+    }: {
+      id: string;
+      trackingNumber?: string;
+    }) =>
+      api.post<StoreOrder>(`/store/orders/${id}/ship`, {
+        ...(trackingNumber ? { trackingNumber } : {}),
+      }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['store-orders'] }),
   });
 }

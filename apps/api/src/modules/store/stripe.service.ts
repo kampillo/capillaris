@@ -4,6 +4,8 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+// CJS interop: Stripe's default export is not a constructable ESM import under Nest CommonJS.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 import Stripe = require('stripe');
 
 @Injectable()
@@ -80,17 +82,22 @@ export class StripeService {
     amountCents?: number;
     reason?: Stripe.RefundCreateParams.Reason;
     metadata?: Record<string, string>;
+    idempotencyKey: string;
   }): Promise<Stripe.Refund> {
     this.logger.warn(
       `Creating Stripe refund for PI ${params.paymentIntentId}` +
-        (params.amountCents != null ? ` amount=${params.amountCents}` : ' (full)'),
+        (params.amountCents != null ? ` amount=${params.amountCents}` : ' (full)') +
+        ` idempotency=${params.idempotencyKey}`,
     );
-    return this.getStripe().refunds.create({
-      payment_intent: params.paymentIntentId,
-      ...(params.amountCents != null ? { amount: params.amountCents } : {}),
-      ...(params.reason ? { reason: params.reason } : {}),
-      metadata: params.metadata,
-    });
+    return this.getStripe().refunds.create(
+      {
+        payment_intent: params.paymentIntentId,
+        ...(params.amountCents != null ? { amount: params.amountCents } : {}),
+        ...(params.reason ? { reason: params.reason } : {}),
+        metadata: params.metadata,
+      },
+      { idempotencyKey: params.idempotencyKey },
+    );
   }
 
   private getSecretKey(): string | undefined {

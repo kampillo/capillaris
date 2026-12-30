@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRequireRole } from '@/hooks/use-has-role';
+import { useHasRole, useRequireRole } from '@/hooks/use-has-role';
 import {
   useDeliverStoreOrder,
   useRefundStoreOrder,
@@ -19,6 +19,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 
 const STATUS_LABEL: Record<StoreOrder['status'], string> = {
   paid: 'Pagado',
@@ -28,12 +36,112 @@ const STATUS_LABEL: Record<StoreOrder['status'], string> = {
   reembolsado: 'Reembolsado',
 };
 
+type RefundIntent = {
+  order: StoreOrder;
+  restockSealed: boolean;
+};
+
+function formatMoney(value: number) {
+  return `$${Number(value).toFixed(2)} MXN`;
+}
+
+function ShippingAddressBlock({ order }: { order: StoreOrder }) {
+  const addr = order.shippingAddress;
+  const customer = order.customer;
+  const nombre =
+    [addr?.nombre ?? customer?.nombre, addr?.apellido ?? customer?.apellido]
+      .filter(Boolean)
+      .join(' ')
+      .trim() || '—';
+  const phone = addr?.phone ?? customer?.phone ?? '—';
+  const email = addr?.email ?? customer?.email ?? '—';
+  const street = addr?.addressLine1 ?? customer?.addressLine1 ?? null;
+  const interior = addr?.addressLine2 ?? customer?.addressLine2 ?? null;
+  const colonia = addr?.neighborhood ?? null;
+  const city = addr?.city ?? customer?.city ?? null;
+  const state = addr?.state ?? customer?.state ?? null;
+  const cp = addr?.postalCode ?? customer?.postalCode ?? null;
+  const references = addr?.references ?? null;
+  const hasAddress = Boolean(street || interior || colonia || city || state || cp);
+
+  return (
+    <div className="rounded-md border bg-muted/30 p-3 text-sm">
+      <p className="mb-1 font-medium">Dirección de envío</p>
+      <dl className="grid gap-1 sm:grid-cols-2">
+        <div>
+          <dt className="text-xs text-muted-foreground">Nombre</dt>
+          <dd>{nombre}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-muted-foreground">Teléfono</dt>
+          <dd>{phone}</dd>
+        </div>
+        <div className="sm:col-span-2">
+          <dt className="text-xs text-muted-foreground">Email</dt>
+          <dd className="break-all">{email}</dd>
+        </div>
+        {hasAddress ? (
+          <>
+            {street && (
+              <div className="sm:col-span-2">
+                <dt className="text-xs text-muted-foreground">Calle</dt>
+                <dd>{street}</dd>
+              </div>
+            )}
+            {interior && (
+              <div>
+                <dt className="text-xs text-muted-foreground">Interior / apto</dt>
+                <dd>{interior}</dd>
+              </div>
+            )}
+            {colonia && (
+              <div>
+                <dt className="text-xs text-muted-foreground">Colonia</dt>
+                <dd>{colonia}</dd>
+              </div>
+            )}
+            {city && (
+              <div>
+                <dt className="text-xs text-muted-foreground">Ciudad</dt>
+                <dd>{city}</dd>
+              </div>
+            )}
+            {state && (
+              <div>
+                <dt className="text-xs text-muted-foreground">Estado</dt>
+                <dd>{state}</dd>
+              </div>
+            )}
+            {cp && (
+              <div>
+                <dt className="text-xs text-muted-foreground">CP</dt>
+                <dd>{cp}</dd>
+              </div>
+            )}
+          </>
+        ) : (
+          <p className="sm:col-span-2 text-muted-foreground">
+            Sin dirección capturada.
+          </p>
+        )}
+        {references && (
+          <div className="sm:col-span-2">
+            <dt className="text-xs text-muted-foreground">Referencias</dt>
+            <dd className="whitespace-pre-wrap">{references}</dd>
+          </div>
+        )}
+      </dl>
+    </div>
+  );
+}
+
 export default function StoreOrdersPage() {
   const authorized = useRequireRole(
     'admin',
     'inventory_manager',
     'receptionist',
   );
+  const canRefund = useHasRole('admin', 'inventory_manager');
   const [status, setStatus] = useState<string>('por_surtir');
   const [page, setPage] = useState(1);
   const orders = useStoreOrders(page, 20, status === 'all' ? undefined : status);
@@ -42,18 +150,22 @@ export default function StoreOrdersPage() {
   const refund = useRefundStoreOrder();
   const [trackingById, setTrackingById] = useState<Record<string, string>>({});
   const [error, setError] = useState('');
+  const [refundIntent, setRefundIntent] = useState<RefundIntent | null>(null);
 
   if (!authorized) return null;
 
   async function onShip(order: StoreOrder) {
     setError('');
     const trackingNumber = (trackingById[order.id] || '').trim();
-    if (!trackingNumber) {
+    if (order.shippingType !== 'local' && !trackingNumber) {
       setError('Captura la guía de rastreo antes de confirmar el empaque.');
       return;
     }
     try {
-      await ship.mutateAsync({ id: order.id, trackingNumber });
+      await ship.mutateAsync({
+        id: order.id,
+        trackingNumber: trackingNumber || undefined,
+      });
     } catch (err: any) {
       setError(err?.message || 'No se pudo marcar como enviado');
     }
@@ -68,18 +180,28 @@ export default function StoreOrdersPage() {
     }
   }
 
-  async function onRefund(order: StoreOrder, restockSealed: boolean) {
+  async function confirmRefund() {
+    if (!refundIntent) return;
     setError('');
+    const { order, restockSealed } = refundIntent;
     try {
       await refund.mutateAsync({
         id: order.id,
         restockSealed,
         sealedReturn: restockSealed,
       });
+      setRefundIntent(null);
     } catch (err: any) {
       setError(err?.message || 'No se pudo registrar el reembolso');
+      setRefundIntent(null);
     }
   }
+
+  const refundStockLabel = refundIntent
+    ? refundIntent.restockSealed
+      ? 'Se liberará el compromiso y se reintegrará stock sellado/devolución.'
+      : 'Se liberará el compromiso de inventario (sin reintegrar unidades selladas).'
+    : '';
 
   return (
     <div className="space-y-5">
@@ -169,6 +291,8 @@ export default function StoreOrdersPage() {
               )}
             </div>
 
+            <ShippingAddressBlock order={order} />
+
             <ul className="space-y-1 text-sm">
               {(order.lines || []).map((line) => (
                 <li key={line.id}>
@@ -182,7 +306,10 @@ export default function StoreOrdersPage() {
             {order.status === 'por_surtir' && (
               <div className="flex flex-wrap items-end gap-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor={`tracking-${order.id}`}>Guía de rastreo</Label>
+                  <Label htmlFor={`tracking-${order.id}`}>
+                    Guía de rastreo
+                    {order.shippingType === 'local' ? ' (opcional)' : ''}
+                  </Label>
                   <Input
                     id={`tracking-${order.id}`}
                     className="h-11 w-56"
@@ -193,7 +320,11 @@ export default function StoreOrdersPage() {
                         [order.id]: e.target.value,
                       }))
                     }
-                    placeholder="Número de guía"
+                    placeholder={
+                      order.shippingType === 'local'
+                        ? 'Opcional para entrega local'
+                        : 'Número de guía'
+                    }
                   />
                 </div>
                 <Button
@@ -202,13 +333,17 @@ export default function StoreOrdersPage() {
                 >
                   Confirmar empaque → Enviado
                 </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => onRefund(order, false)}
-                  disabled={refund.isPending}
-                >
-                  Reembolsado (libera compromiso)
-                </Button>
+                {canRefund && (
+                  <Button
+                    variant="outline"
+                    onClick={() =>
+                      setRefundIntent({ order, restockSealed: false })
+                    }
+                    disabled={refund.isPending}
+                  >
+                    Reembolsado (libera compromiso)
+                  </Button>
+                )}
               </div>
             )}
 
@@ -223,20 +358,24 @@ export default function StoreOrdersPage() {
                 >
                   Marcar entregado
                 </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => onRefund(order, true)}
-                  disabled={refund.isPending}
-                >
-                  Reembolsado (devolución sellada)
-                </Button>
+                {canRefund && (
+                  <Button
+                    variant="outline"
+                    onClick={() =>
+                      setRefundIntent({ order, restockSealed: true })
+                    }
+                    disabled={refund.isPending}
+                  >
+                    Reembolsado (devolución sellada)
+                  </Button>
+                )}
               </div>
             )}
 
-            {order.status === 'entregado' && (
+            {order.status === 'entregado' && canRefund && (
               <Button
                 variant="outline"
-                onClick={() => onRefund(order, true)}
+                onClick={() => setRefundIntent({ order, restockSealed: true })}
                 disabled={refund.isPending}
               >
                 Registrar reembolso (sellado)
@@ -272,6 +411,51 @@ export default function StoreOrdersPage() {
           </Button>
         </div>
       )}
+
+      <Dialog
+        open={!!refundIntent}
+        onOpenChange={(open) => {
+          if (!open) setRefundIntent(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Confirmar reembolso</DialogTitle>
+            <DialogDescription asChild>
+              <div className="space-y-2 text-sm text-muted-foreground">
+                <p>
+                  Vas a reembolsar el pedido{' '}
+                  <strong className="text-foreground">
+                    {refundIntent?.order.orderNumber ||
+                      refundIntent?.order.id.slice(0, 8)}
+                  </strong>{' '}
+                  por{' '}
+                  <strong className="text-foreground">
+                    {refundIntent
+                      ? formatMoney(Number(refundIntent.order.total))
+                      : ''}
+                  </strong>
+                  .
+                </p>
+                <p>{refundStockLabel}</p>
+                <p>Esta acción llama a Stripe cuando el pedido tiene pago.</p>
+              </div>
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button variant="outline" onClick={() => setRefundIntent(null)}>
+              Cancelar
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={confirmRefund}
+              disabled={refund.isPending}
+            >
+              {refund.isPending ? 'Reembolsando…' : 'Confirmar reembolso'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
